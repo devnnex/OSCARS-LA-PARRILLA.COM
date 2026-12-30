@@ -216,6 +216,11 @@ const state = {
   operationConfig: DEFAULT_OPERATION_CONFIG,
   categories: [],
   cart: [],
+  checkoutLocation: "",
+  checkoutLocationRequest: 0,
+  checkoutReceiptFile: null,
+  checkoutReceiptUrl: "",
+  checkoutRedirectTimer: null,
   activeCategory: "",
   search: "",
   adminToken: "",
@@ -269,15 +274,31 @@ const el = {
   checkoutForm: document.getElementById("checkout-form"),
   backToCart: document.getElementById("back-to-cart"),
   confirmOrder: document.getElementById("confirm-order"),
-  addressLabel: document.getElementById("address-label"),
+  checkoutError: document.getElementById("checkout-error"),
+  checkoutDeliveryFields: document.getElementById("checkout-delivery-fields"),
+  checkoutNotesCount: document.getElementById("checkout-notes-count"),
   addressInput: document.getElementById("checkout-address"),
   addressHelper: document.getElementById("address-helper"),
+  neighborhoodSearch: document.getElementById("checkout-neighborhood-search"),
+  neighborhoodPicker: document.getElementById("checkout-neighborhood-picker"),
+  neighborhoodSuggestions: document.getElementById("checkout-neighborhood-suggestions"),
+  neighborhoodDirectory: document.getElementById("checkout-neighborhood-directory"),
+  checkoutLocationToggle: document.getElementById("checkout-location-toggle"),
+  checkoutLocationStatus: document.getElementById("checkout-location-status"),
   paymentMethod: document.getElementById("payment-method"),
   transferInfo: document.getElementById("transfer-info"),
+  checkoutReceipt: document.getElementById("checkout-receipt"),
+  checkoutReceiptInput: document.getElementById("checkout-receipt-input"),
+  checkoutReceiptPreview: document.getElementById("checkout-receipt-preview"),
+  checkoutReceiptRemove: document.getElementById("checkout-receipt-remove"),
+  checkoutReceiptStatus: document.getElementById("checkout-receipt-status"),
   cartProductsCheckout: document.getElementById("cart-products-checkout"),
   cartPackaging: document.getElementById("cart-packaging"),
+  cartPackagingRow: document.getElementById("checkout-packaging-row"),
   cartDeliveryLabel: document.getElementById("cart-delivery-label"),
   cartDelivery: document.getElementById("cart-delivery"),
+  cartDeliveryRow: document.getElementById("checkout-delivery-row"),
+  cartTotalLabel: document.getElementById("checkout-total-label"),
   cartTotalCheckout: document.getElementById("cart-total-checkout"),
   menuBtn: document.getElementById("menu-btn"),
   sideMenu: document.getElementById("side-menu"),
@@ -370,6 +391,7 @@ function initHolidayMotion() {
   toggle.addEventListener("click", () => {
     const paused = document.body.classList.toggle("holiday-motion-paused");
     toggle.setAttribute("aria-pressed", String(paused));
+    toggle.textContent = paused ? "Reanudar efectos navideños" : "Pausar efectos navideños";
   });
 }
 
@@ -411,10 +433,43 @@ function bindEvents() {
     openCart();
   });
   el.checkoutForm.addEventListener("change", event => {
-    if (["method", "payment"].includes(event.target.name)) updateCheckoutControls();
+    if (!["method", "payment"].includes(event.target.name)) return;
+    const group = event.target.closest("fieldset");
+    group?.querySelectorAll("[aria-invalid]").forEach(input => input.removeAttribute("aria-invalid"));
+    clearCheckoutError();
+    updateCheckoutControls();
   });
-  el.checkoutForm.elements.address.addEventListener("input", updateCheckoutControls);
+  el.checkoutForm.addEventListener("input", event => {
+    const input = event.target;
+    input.removeAttribute("aria-invalid");
+    if (input === el.checkoutForm.elements.notes) {
+      el.checkoutNotesCount.textContent = `${input.value.length}/${input.maxLength}`;
+    }
+    if (input === el.addressInput) renderNeighborhoodSuggestions();
+    if (input === el.neighborhoodSearch) {
+      el.neighborhoodPicker.value = "";
+      renderNeighborhoodSuggestions();
+      updateCheckoutTotals(getCheckoutQuote());
+    }
+    clearCheckoutError();
+  });
+  el.neighborhoodPicker.addEventListener("change", () => selectCheckoutNeighborhood(el.neighborhoodPicker.value));
+  el.neighborhoodSuggestions.addEventListener("click", event => {
+    const button = event.target.closest("[data-zone-id]");
+    if (button) selectCheckoutNeighborhood(button.dataset.zoneId, { focusSearch: true });
+  });
+  el.checkoutLocationToggle.addEventListener("click", toggleCheckoutLocation);
+  el.checkoutReceiptInput.addEventListener("change", selectCheckoutReceipt);
+  el.checkoutReceiptRemove.addEventListener("click", () => clearCheckoutReceipt());
   el.checkoutForm.addEventListener("submit", submitCheckout);
+  const orderResult = document.getElementById("order-result");
+  orderResult.addEventListener("close", () => {
+    if (orderResult.open) return;
+    window.clearTimeout(state.checkoutRedirectTimer);
+    document.getElementById("order-wheel-video").pause();
+    document.getElementById("order-result-whatsapp").removeAttribute("href");
+    document.getElementById("order-result-share-receipt").onclick = null;
+  });
   el.transferInfo.addEventListener("click", event => {
     const downloadButton = event.target.closest("[data-download-qr]");
     if (downloadButton) {
@@ -886,6 +941,11 @@ function renderAll() {
   renderProducts();
   renderCart();
   renderAdmin();
+  if (!el.checkoutModal.classList.contains("hidden") && !el.confirmOrder.disabled) {
+    delete el.paymentMethod.dataset.method;
+    populateCheckoutNeighborhoods();
+    updateCheckoutControls();
+  }
 }
 
 function renderHero() {
@@ -1610,20 +1670,29 @@ function openCheckout() {
   }
   closeCart();
   delete el.paymentMethod.dataset.method;
+  populateCheckoutNeighborhoods();
+  clearCheckoutError();
   updateCheckoutControls();
   openLayer(el.checkoutModal);
+  el.checkoutForm.querySelector(".checkout-fields").scrollTop = 0;
+  el.backToCart.focus({ preventScroll: true });
+  const wheel = document.getElementById("order-wheel-video");
+  if (!navigator.connection?.saveData && !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !wheel.getAttribute("src")) {
+    wheel.preload = "auto";
+    wheel.src = "./images/checkout-wheel.mp4";
+  }
 }
 
 function getCheckoutQuote() {
-  const form = el.checkoutForm;
-  const method = form.querySelector("input[name='method']:checked")?.value || "recoger";
-  const address = form.elements.address?.value.trim() || "";
+  const method = el.checkoutForm.querySelector("input[name='method']:checked")?.value || "";
+  const address = el.addressInput.value.trim();
   const subtotal = getCartTotals().subtotal;
-  const packaging = method === "mesa"
-    ? 0n
-    : moneyToBigInt(getPackagingFee()) * qtyToBigInt(getCartProductCount());
-  const zone = method === "domicilio" ? matchDeliveryZone(address) : null;
-  const delivery = method === "domicilio" ? moneyToBigInt(zone?.precio || 0) : 0n;
+  const packaging = ["recoger", "domicilio"].includes(method)
+    ? moneyToBigInt(getPackagingFee()) * qtyToBigInt(getCartProductCount())
+    : 0n;
+  const zone = method === "domicilio" ? selectedDeliveryZone() : null;
+  const delivery = moneyToBigInt(zone?.precio || 0);
   return {
     method,
     address,
@@ -1643,38 +1712,52 @@ function getCartProductCount() {
   return state.cart.reduce((sum, item) => sum + clampQuantity(item.qty), 0);
 }
 
-function matchDeliveryZone(address = "") {
-  const text = normalizeAddressText(address);
-  const zones = state.operationConfig?.deliveryZones || [];
-  if (!text) return null;
-  const ranked = zones
-    .filter(zone => zone.activo !== false)
-    .map(zone => ({ zone, score: deliveryZoneScore(text, zone) }))
-    .filter(item => item.score >= 0.74)
-    .sort((a, b) => b.score - a.score || String(a.zone.nombre).length - String(b.zone.nombre).length);
-  return ranked[0]?.zone || null;
+function selectedDeliveryZone() {
+  return state.operationConfig.deliveryZones.find(zone => zone.zone_id === el.neighborhoodPicker.value) || null;
 }
 
-function deliveryZoneScore(addressText, zone) {
-  const candidates = [zone.nombre, ...(zone.aliases || [])].map(normalizeAddressText).filter(Boolean);
-  return candidates.reduce((best, candidate) => Math.max(best, textSimilarityScore(addressText, candidate)), 0);
+function populateCheckoutNeighborhoods() {
+  const current = el.neighborhoodPicker.value;
+  const zones = [...state.operationConfig.deliveryZones].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  el.neighborhoodPicker.replaceChildren(
+    new Option("Selecciona un barrio", ""),
+    ...zones.map(zone => new Option(`${zone.nombre} · ${formatMoney(zone.precio)}`, zone.zone_id))
+  );
+  el.neighborhoodPicker.value = zones.some(zone => zone.zone_id === current) ? current : "";
 }
 
-function textSimilarityScore(addressText, candidate) {
-  if (!candidate) return 0;
-  if (addressText.includes(candidate)) return 1;
-  const addressTokens = meaningfulAddressTokens(addressText);
-  const candidateTokens = meaningfulAddressTokens(candidate);
-  if (!candidateTokens.length) return 0;
-  const matched = candidateTokens.filter(token => {
-    return addressTokens.some(input => input === token || input.includes(token) || token.includes(input) || levenshteinDistance(input, token) <= allowedTokenDistance(token));
-  }).length;
-  return matched / candidateTokens.length;
+function selectCheckoutNeighborhood(id, options = {}) {
+  el.neighborhoodPicker.value = id || "";
+  const zone = selectedDeliveryZone();
+  if (zone) {
+    el.neighborhoodSearch.value = zone.nombre;
+    el.neighborhoodSearch.removeAttribute("aria-invalid");
+    if (options.focusSearch) el.neighborhoodSearch.focus({ preventScroll: true });
+  }
+  clearCheckoutError();
+  renderNeighborhoodSuggestions();
+  updateCheckoutTotals(getCheckoutQuote());
 }
 
-function meaningfulAddressTokens(value) {
-  const stopWords = new Set(["barrio", "br", "cll", "calle", "cra", "carrera", "kr", "numero", "nro", "no", "apto", "apartamento", "casa", "mz", "manzana", "via", "sector", "comuna", "edificio", "torre"]);
-  return normalizeAddressText(value).split(" ").filter(token => token.length > 1 && !stopWords.has(token));
+function renderNeighborhoodSuggestions() {
+  const query = normalizeAddressText(el.neighborhoodSearch.value);
+  const address = normalizeAddressText(el.addressInput.value);
+  const suggestions = el.checkoutDeliveryFields.hidden || selectedDeliveryZone()
+    ? []
+    : state.operationConfig.deliveryZones.filter(zone => {
+      const names = [zone.nombre, ...zone.aliases].map(normalizeAddressText).filter(Boolean);
+      return query.length >= 2
+        ? names.some(name => name.includes(query))
+        : names.some(name => name.length >= 4 && ` ${address} `.includes(` ${name} `));
+    }).slice(0, 6);
+  el.neighborhoodSuggestions.hidden = !suggestions.length;
+  el.neighborhoodSuggestions.replaceChildren(...suggestions.map(zone => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.zoneId = zone.zone_id;
+    button.textContent = zone.nombre;
+    return button;
+  }));
 }
 
 function normalizeAddressText(value) {
@@ -1690,57 +1773,24 @@ function normalizeAddressText(value) {
     .trim();
 }
 
-function allowedTokenDistance(token) {
-  if (token.length <= 4) return 0;
-  if (token.length <= 7) return 1;
-  return 2;
-}
-
-function levenshteinDistance(a, b) {
-  if (a === b) return 0;
-  const matrix = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j += 1) matrix[0][j] = j;
-  for (let i = 1; i <= a.length; i += 1) {
-    for (let j = 1; j <= b.length; j += 1) {
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1,
-        matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-      );
-    }
-  }
-  return matrix[a.length][b.length];
-}
-
-function transferMethods() {
-  return (state.operationConfig?.paymentMethods || [])
-    .filter(method => method.activo !== false && normalizeComparable(method.tipo) !== "efectivo");
-}
-
-function cashMethods() {
-  return (state.operationConfig?.paymentMethods || [])
-    .filter(method => method.activo !== false && normalizeComparable(method.tipo) === "efectivo");
+function isCashPayment(payment) {
+  return String(payment.tipo || "").trim().toLowerCase() === "efectivo";
 }
 
 function getAvailablePaymentMethods(method) {
-  const allowedMethods = method === "domicilio"
-    ? transferMethods()
-    : [...cashMethods(), ...transferMethods()];
-  const fallbackMethods = method === "domicilio"
-    ? DEFAULT_OPERATION_CONFIG.paymentMethods.filter(item => normalizeComparable(item.tipo) !== "efectivo")
-    : DEFAULT_OPERATION_CONFIG.paymentMethods;
-  return allowedMethods.length ? allowedMethods : fallbackMethods;
+  return state.operationConfig.paymentMethods.filter(item =>
+    item.activo !== false && (method !== "domicilio" || !isCashPayment(item))
+  );
 }
 
 function renderPaymentOptions(method, currentValue) {
   const options = getAvailablePaymentMethods(method);
-  el.paymentMethod.innerHTML = `<option value="" disabled>Selecciona una opción</option>${options.map(item => `
-    <option value="${escapeAttr(item.method_id)}">${escapeHtml(item.nombre)}</option>
-  `).join("")}`;
-  const nextValue = options.some(item => item.method_id === currentValue)
-    ? currentValue
-    : options[0]?.method_id || "";
-  el.paymentMethod.value = nextValue;
+  el.paymentMethod.innerHTML = options.length ? options.map(item => `
+    <label>
+      <input type="radio" name="payment" value="${escapeAttr(item.method_id)}" ${item.method_id === currentValue ? "checked" : ""} required>
+      <span class="checkout-choice">${escapeHtml(item.nombre)}</span>
+    </label>
+  `).join("") : '<p class="checkout-help">No hay medios de pago disponibles para esta entrega.</p>';
 }
 
 function renderCheckoutProductsSummary() {
@@ -1820,57 +1870,101 @@ function closeCheckoutProductsModal() {
   if (el.checkoutProductsModal) closeLayer(el.checkoutProductsModal);
 }
 
-function deliveryHelperTemplate(quote) {
-  if (!quote.address) {
-    return `<span>Escribe tu dirección completa. Detectaremos el barrio para calcular el domicilio.</span>`;
-  }
-  if (quote.zone) {
-    return `<span>Zona detectada: <strong>${escapeHtml(quote.zone.nombre)}</strong>. Domicilio ${formatMoney(quote.delivery)}.</span>`;
-  }
-  return `<span>No encontré ese barrio en la tabla. El domicilio se confirmará por WhatsApp y por ahora no se suma al total.</span>`;
+function setLocationStatus(message = "") {
+  el.checkoutLocationStatus.textContent = message;
+  el.checkoutLocationStatus.hidden = !message;
 }
 
-function renderTransferInfo(paymentId, method) {
-  const selected = (state.operationConfig?.paymentMethods || []).find(item => item.method_id === paymentId);
-  const isTransfer = selected && normalizeComparable(selected.tipo) !== "efectivo";
-  el.transferInfo.classList.toggle("hidden", !isTransfer);
-  if (!isTransfer) {
-    el.transferInfo.innerHTML = "";
+function clearCheckoutLocation() {
+  state.checkoutLocation = "";
+  state.checkoutLocationRequest += 1;
+  el.checkoutLocationToggle.textContent = "Compartir ubicación";
+  el.checkoutLocationToggle.disabled = false;
+  setLocationStatus();
+}
+
+function toggleCheckoutLocation() {
+  if (state.checkoutLocation) {
+    clearCheckoutLocation();
     return;
   }
-  const qr = versionImageUrl(state.operationConfig?.qrImage || "", state.updatedAt);
-  const transferList = transferMethods();
+  if (!navigator.geolocation) {
+    setLocationStatus("Puedes continuar con la dirección escrita.");
+    return;
+  }
+  const request = ++state.checkoutLocationRequest;
+  el.checkoutLocationToggle.disabled = true;
+  setLocationStatus("Buscando tu ubicación…");
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    if (request !== state.checkoutLocationRequest) return;
+    const coordinates = `${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)}`;
+    state.checkoutLocation = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates)}`;
+    el.checkoutLocationToggle.disabled = false;
+    el.checkoutLocationToggle.textContent = "Quitar ubicación";
+    setLocationStatus("La ubicación se incluirá al confirmar el pedido.");
+  }, () => {
+    if (request !== state.checkoutLocationRequest) return;
+    el.checkoutLocationToggle.disabled = false;
+    setLocationStatus("No pudimos obtener la ubicación. Puedes continuar con la dirección escrita.");
+  }, { timeout: 8000, maximumAge: 60000 });
+}
+
+function clearCheckoutReceipt(message = "", resetInput = true) {
+  if (state.checkoutReceiptUrl) URL.revokeObjectURL(state.checkoutReceiptUrl);
+  state.checkoutReceiptFile = null;
+  state.checkoutReceiptUrl = "";
+  if (resetInput) el.checkoutReceiptInput.value = "";
+  el.checkoutReceiptPreview.hidden = true;
+  el.checkoutReceiptPreview.querySelector("img").removeAttribute("src");
+  el.checkoutReceiptPreview.querySelector("span").textContent = "";
+  el.checkoutReceiptStatus.textContent = message;
+  el.checkoutReceiptStatus.hidden = !message;
+}
+
+function selectCheckoutReceipt() {
+  const file = el.checkoutReceiptInput.files[0];
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+    clearCheckoutReceipt("Selecciona una imagen JPG, PNG o WebP de hasta 8 MB.");
+    return;
+  }
+  clearCheckoutReceipt("", false);
+  state.checkoutReceiptFile = file;
+  state.checkoutReceiptUrl = URL.createObjectURL(file);
+  const preview = el.checkoutReceiptPreview.querySelector("img");
+  preview.onerror = () => clearCheckoutReceipt("No se pudo abrir la imagen.");
+  preview.src = state.checkoutReceiptUrl;
+  el.checkoutReceiptPreview.querySelector("span").textContent = file.name;
+  el.checkoutReceiptPreview.hidden = false;
+}
+
+function renderTransferInfo(selected) {
+  const isTransfer = Boolean(selected && !isCashPayment(selected));
+  el.transferInfo.classList.toggle("hidden", !isTransfer);
+  el.checkoutReceipt.hidden = !isTransfer;
+  if (!isTransfer) {
+    el.transferInfo.innerHTML = "";
+    clearCheckoutReceipt();
+    return;
+  }
+  const qr = versionImageUrl(normalizeManagedImageValue(state.operationConfig.qrImage), state.updatedAt);
+  const detail = selected.detalle;
+  const canCopy = detail && !/por confirmar|por configurar/i.test(detail);
   el.transferInfo.innerHTML = `
     <div class="transfer-head">
       <div>
-        <span class="eyebrow">${method === "domicilio" ? "Pago requerido" : "Transferencia"}</span>
-        <strong>${escapeHtml(selected.nombre)}</strong>
-        <small>Escanea el QR o descarga la imagen para pagar.</small>
+        <small>Datos para pagar por ${escapeHtml(selected.nombre)}</small>
+        ${detail ? `<strong>${escapeHtml(detail)}</strong>` : ""}
+        ${selected.titular ? `<small>${escapeHtml(selected.titular)}</small>` : ""}
       </div>
-      ${qr ? `
-        <div class="transfer-qr-card">
-          <img src="${escapeAttr(qr)}" alt="QR de pago">
-          <button class="secondary-btn transfer-download" type="button" data-download-qr="${escapeAttr(qr)}">Descargar QR</button>
-        </div>
-      ` : `<div class="transfer-qr-empty">QR pendiente por configurar</div>`}
+      ${canCopy ? `<button class="secondary-btn" type="button" data-copy-payment="${escapeAttr(detail)}">Copiar</button>` : ""}
     </div>
-    <div class="payment-copy-list">
-      ${transferList.map(item => `
-        <button class="payment-copy-row" type="button" data-copy-payment="${escapeAttr(item.detalle || item.nombre)}">
-          <span class="payment-copy-identity">
-            <strong>${escapeHtml(item.nombre)}</strong>
-            <small>${escapeHtml(item.titular || "Dato de pago")}</small>
-          </span>
-          <em>${escapeHtml(item.detalle || "Por configurar")}</em>
-          <span class="payment-copy-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false">
-              <path d="M8 8h10v12H8z"/>
-              <path d="M5 16H4V4h12v1"/>
-            </svg>
-          </span>
-        </button>
-      `).join("")}
-    </div>
+    ${qr ? `
+      <div class="transfer-qr-card">
+        <img src="${escapeAttr(qr)}" alt="QR de pago">
+        <button class="secondary-btn transfer-download" type="button" data-download-qr="${escapeAttr(qr)}">Descargar QR</button>
+      </div>
+    ` : ""}
   `;
 }
 
@@ -1916,34 +2010,55 @@ async function downloadQrImage(src) {
 }
 
 function updateCheckoutControls() {
-  const previousPayment = el.paymentMethod.value;
   const quote = getCheckoutQuote();
+  const previousPayment = el.checkoutForm.querySelector("input[name='payment']:checked")?.value || "";
   if (el.paymentMethod.dataset.method !== quote.method) {
     renderPaymentOptions(quote.method, previousPayment);
     el.paymentMethod.dataset.method = quote.method;
   }
-  const payment = el.paymentMethod.value;
-
-  el.addressLabel.classList.toggle("hidden", quote.method !== "domicilio");
-  el.addressHelper.classList.toggle("hidden", quote.method !== "domicilio");
-  el.checkoutForm.elements.address.required = quote.method === "domicilio";
-  el.cartProductsCheckout.textContent = formatMoney(quote.subtotal);
-  el.cartPackaging.innerHTML = quote.method === "mesa"
-    ? `${formatMoney(quote.packaging)} <small>Sin icopor por consumo en mesa</small>`
-    : `${formatMoney(quote.packaging)} <small>${getCartProductCount()} producto${getCartProductCount() === 1 ? "" : "s"} x ${formatMoney(getPackagingFee())}</small>`;
-  el.cartDeliveryLabel.textContent = quote.zone ? `Domicilio ${quote.zone.nombre}` : "Domicilio";
-  el.cartDelivery.textContent = quote.method === "domicilio"
-    ? (quote.zone ? formatMoney(quote.delivery) : "Por confirmar")
-    : "$ 0";
-  el.cartTotalCheckout.textContent = formatMoney(quote.total);
-  el.confirmOrder.textContent = quote.method === "domicilio" && !quote.zone
-    ? "Confirmar pedido"
-    : `Confirmar pedido · ${formatMoney(quote.total)}`;
-  el.addressHelper.innerHTML = quote.method !== "domicilio"
-    ? ""
-    : deliveryHelperTemplate(quote);
+  const payment = el.checkoutForm.querySelector("input[name='payment']:checked")?.value || "";
+  const isDelivery = quote.method === "domicilio";
+  el.checkoutDeliveryFields.hidden = !isDelivery;
+  el.addressInput.required = isDelivery;
+  if (!isDelivery && (state.checkoutLocation || el.checkoutLocationToggle.disabled || !el.checkoutLocationStatus.hidden)) {
+    clearCheckoutLocation();
+  }
+  renderNeighborhoodSuggestions();
+  updateCheckoutTotals(quote);
   renderCheckoutProductsSummary();
-  renderTransferInfo(payment, quote.method);
+  renderTransferInfo(getAvailablePaymentMethods(quote.method).find(item => item.method_id === payment));
+}
+
+function updateCheckoutTotals(quote) {
+  const isDelivery = quote.method === "domicilio";
+  el.cartProductsCheckout.textContent = formatMoney(quote.subtotal);
+  el.cartPackagingRow.hidden = quote.packaging === 0n;
+  el.cartPackaging.textContent = formatMoney(quote.packaging);
+  el.cartDeliveryRow.hidden = !isDelivery;
+  el.cartDeliveryLabel.textContent = quote.zone ? `Domicilio ${quote.zone.nombre}` : "Domicilio";
+  el.cartDelivery.textContent = quote.zone ? formatMoney(quote.delivery) : "Por calcular";
+  el.cartTotalLabel.textContent = isDelivery && !quote.zone ? "Subtotal con empaque" : "Total";
+  el.cartTotalCheckout.textContent = formatMoney(quote.total);
+  if (!quote.method) el.confirmOrder.textContent = "Elegir entrega para continuar";
+  else if (isDelivery && !quote.zone) el.confirmOrder.textContent = "Elegir barrio para confirmar";
+  else el.confirmOrder.textContent = `Confirmar pedido · ${formatMoney(quote.total)}`;
+  el.addressHelper.textContent = quote.zone
+    ? `${quote.zone.nombre} · Domicilio ${formatMoney(quote.delivery)}`
+    : "Selecciona tu barrio para calcular el domicilio.";
+}
+
+function clearCheckoutError() {
+  el.checkoutError.hidden = true;
+  el.checkoutError.textContent = "";
+}
+
+function showCheckoutError(message, field) {
+  el.checkoutError.hidden = false;
+  el.checkoutError.textContent = message;
+  if (!field) return;
+  field.setAttribute("aria-invalid", "true");
+  field.focus({ preventScroll: true });
+  (field.closest("label") || field).scrollIntoView({ block: "nearest" });
 }
 
 async function submitCheckout(event) {
@@ -1954,80 +2069,123 @@ async function submitCheckout(event) {
 
   const name = form.elements.name.value.trim();
   const phone = form.elements.phone.value.trim();
-  const method = form.querySelector("input[name='method']:checked")?.value || "recoger";
-  const address = form.elements.address.value.trim();
-  const payment = form.elements.payment.value;
+  const selectedMethod = form.querySelector("input[name='method']:checked");
+  const selectedPaymentInput = form.querySelector("input[name='payment']:checked");
   const notes = form.elements.notes.value.trim();
   const quote = getCheckoutQuote();
+  const { method, address } = quote;
 
-  const phoneDigits = phone.replace(/\D/g, "");
-  if (!name || name.length > 100 || !/^[+\d\s().-]+$/.test(phone) || phone.length > 24 ||
-      phoneDigits.length < 7 || phoneDigits.length > 15 || !payment) {
-    toast("Revisa el nombre, el teléfono y la forma de pago.");
+  if (!["mesa", "recoger", "domicilio"].includes(method)) {
+    showCheckoutError("Elige cómo quieres recibir tu pedido.", selectedMethod || form.querySelector("[name='method']"));
     return;
   }
-
-  if (method === "domicilio" && !address) {
-    toast("Agrega la dirección para el domicilio.");
+  if (method === "domicilio" && (address.length < 5 || address.length > el.addressInput.maxLength)) {
+    showCheckoutError("Escribe una dirección completa para el domicilio.", el.addressInput);
     return;
   }
-  if (!["mesa", "recoger", "domicilio"].includes(method) || address.length > 220 || notes.length > 400) {
-    toast("Revisa la entrega, la dirección y las notas del pedido.");
+  if (method === "domicilio" && !quote.zone) {
+    if (!el.neighborhoodSuggestions.childElementCount) el.neighborhoodDirectory.open = true;
+    showCheckoutError("Selecciona un barrio de la lista para calcular el domicilio.", el.neighborhoodSearch);
     return;
   }
-  const selectedPayment = getAvailablePaymentMethods(method).find(item => item.method_id === payment);
+  if (name.length < 2 || name.length > form.elements.name.maxLength) {
+    showCheckoutError("Escribe el nombre de la persona que recibe el pedido.", form.elements.name);
+    return;
+  }
+  const digits = phone.replace(/\D/g, "");
+  const phoneDigits = digits.length === 12 && digits.startsWith("57") ? digits.slice(2) : digits;
+  if (!/^[+\d\s().-]+$/.test(phone) || phone.length > form.elements.phone.maxLength || phoneDigits.length !== 10) {
+    showCheckoutError("Escribe un número de teléfono colombiano de 10 dígitos.", form.elements.phone);
+    return;
+  }
+  if (notes.length > form.elements.notes.maxLength) {
+    showCheckoutError("Las indicaciones admiten hasta 180 caracteres.", form.elements.notes);
+    return;
+  }
+  const selectedPayment = getAvailablePaymentMethods(method).find(item => item.method_id === selectedPaymentInput?.value);
   if (!selectedPayment) {
-    toast("Selecciona una forma de pago disponible.");
+    showCheckoutError("Selecciona un método de pago.", selectedPaymentInput || form.querySelector("[name='payment']"));
     return;
   }
-  if (method === "domicilio" && normalizeComparable(selectedPayment?.tipo || "") === "efectivo") {
-    toast("Para domicilio el pago debe ser por transferencia.");
+  if (method === "domicilio" && el.checkoutLocationToggle.disabled) {
+    showCheckoutError("Espera a que termine la solicitud de ubicación.");
     return;
   }
+  clearCheckoutError();
 
-  const order = buildCheckoutOrder({ name, phone, method, address: method === "domicilio" ? address : "", selectedPayment, payment, notes, quote });
+  const receipt = !isCashPayment(selectedPayment) ? state.checkoutReceiptFile : null;
+  const order = buildCheckoutOrder({ name, phone: phoneDigits, selectedPayment, notes, quote });
   const body = JSON.stringify({ action: "createOrder", order });
   if (new TextEncoder().encode(body).length > MAX_ORDER_BYTES) {
-    toast("El pedido es demasiado grande. Envíalo en partes.");
+    showCheckoutError("El pedido es demasiado grande. Envíalo en partes.");
     return;
   }
   const lines = buildWhatsAppOrderLines(order, quote);
-  const quoteUrl = `https://wa.me/${BUSINESS_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
   const dialog = document.getElementById("order-result");
   const title = document.getElementById("order-result-title");
   const message = document.getElementById("order-result-message");
+  const referenceBox = document.getElementById("order-result-reference");
+  const wheel = document.getElementById("order-wheel-video");
   const actions = document.getElementById("order-result-actions");
   const whatsapp = document.getElementById("order-result-whatsapp");
+  const shareReceipt = document.getElementById("order-result-share-receipt");
   const preventDismiss = event => event.preventDefault();
+  if (dialog.open) return;
+  window.clearTimeout(state.checkoutRedirectTimer);
   submitButton.disabled = true;
   actions.hidden = true;
+  referenceBox.hidden = true;
+  shareReceipt.hidden = true;
+  shareReceipt.onclick = null;
   whatsapp.removeAttribute("href");
+  whatsapp.removeAttribute("target");
   dialog.dataset.phase = "sending";
   title.textContent = "Enviando tu pedido";
   message.textContent = "Esperando confirmación de Oscar’s Parrilla.";
   dialog.addEventListener("cancel", preventDismiss);
+  wheel.poster = "./images/checkout-wheel-poster.webp";
   dialog.showModal();
-  let whatsappTimer;
-  dialog.addEventListener("close", () => {
-    window.clearTimeout(whatsappTimer);
-    whatsapp.removeAttribute("href");
-  }, { once: true });
-
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!wheel.getAttribute("src")) wheel.src = "./images/checkout-wheel.mp4";
+    wheel.play().catch(() => {});
+  }
   try {
     const confirmed = await recordOrder(body);
+    wheel.pause();
     dialog.dataset.phase = confirmed ? "success" : "pending";
     if (confirmed) {
       title.textContent = "¡Pedido registrado!";
-      const reference = confirmed.data?.order?.order_id || confirmed.data?.order_id || "";
-      message.textContent = `${reference ? `Pedido ${reference}. ` : ""}Abriremos WhatsApp en 4 segundos.`;
+      const record = confirmed.data?.order || confirmed.data || {};
+      const reference = record.order_number ? `#${record.order_number}` : String(record.order_id || "");
+      referenceBox.hidden = !reference;
+      referenceBox.querySelector("strong").textContent = reference;
+      message.textContent = receipt
+        ? "Continúa en WhatsApp y adjunta el comprobante en el chat de Oscar’s."
+        : "Abriremos WhatsApp en 4 segundos con el detalle de tu pedido.";
+      const confirmationLines = reference ? [lines[0], `Pedido: ${reference}`, ...lines.slice(1)] : lines;
+      const quoteUrl = `https://wa.me/${BUSINESS_PHONE}?text=${encodeURIComponent(confirmationLines.join("\n"))}`;
       state.cart = [];
       form.reset();
+      el.paymentMethod.querySelectorAll("input:checked").forEach(input => { input.checked = false; });
+      el.checkoutNotesCount.textContent = `0/${form.elements.notes.maxLength}`;
+      clearCheckoutLocation();
+      clearCheckoutReceipt();
       delete el.paymentMethod.dataset.method;
       renderCart();
       closeCheckout();
-      whatsappTimer = window.setTimeout(() => {
-        if (dialog.open) window.location.assign(quoteUrl);
-      }, 4000);
+      if (receipt) {
+        whatsapp.target = "_blank";
+        if (navigator.canShare?.({ files: [receipt] })) {
+          shareReceipt.hidden = false;
+          shareReceipt.onclick = () => navigator.share({ files: [receipt] }).catch(error => {
+            if (error.name !== "AbortError") toast("Puedes adjuntar el comprobante directamente en WhatsApp.");
+          });
+        }
+      } else {
+        state.checkoutRedirectTimer = window.setTimeout(() => {
+          if (dialog.open) window.location.assign(quoteUrl);
+        }, 4000);
+      }
       whatsapp.href = quoteUrl;
       whatsapp.textContent = "Continuar a WhatsApp";
     } else {
@@ -2068,14 +2226,16 @@ async function recordOrder(body) {
   }
 }
 
-function buildCheckoutOrder({ name, phone, method, address, selectedPayment, payment, notes, quote }) {
+function buildCheckoutOrder({ name, phone, selectedPayment, notes, quote }) {
+  const { method, address, zone } = quote;
+  const includesNeighborhood = zone && normalizeAddressText(address).includes(normalizeAddressText(zone.nombre));
   return {
     cliente: name,
     telefono: phone,
     metodo: method,
-    direccion: address,
-    pago: selectedPayment?.nombre || formatBudgetLabel(payment),
-    notas: notes,
+    direccion: zone ? (includesNeighborhood ? address : `${address}, ${zone.nombre}`) : "",
+    pago: selectedPayment.nombre,
+    notas: [notes, method === "domicilio" && state.checkoutLocation ? `Ubicación: ${state.checkoutLocation}` : ""].filter(Boolean).join("\n"),
     subtotal: Number(quote.subtotal),
     domicilio: Number(quote.delivery),
     empaque: Number(quote.packaging),
@@ -2119,7 +2279,7 @@ function buildWhatsAppOrderLines(order, quote) {
     `👤 Cliente: ${order.cliente}`,
     `📞 Teléfono: ${order.telefono}`,
     `🚚 Tipo: ${methodText}`,
-    ...(isDelivery ? [`🏠 Dirección: ${order.direccion}`] : []),
+    ...(isDelivery ? [`🏠 Dirección: ${quote.address}`] : []),
     ...(order.barrio ? [`📍 Barrio/Zona: ${order.barrio}`] : []),
     `💳 Pago: ${order.pago}`,
     "",
@@ -3084,6 +3244,7 @@ function closeProductModal() {
 }
 
 function closeCheckout() {
+  if (el.checkoutLocationToggle.disabled) clearCheckoutLocation();
   closeCheckoutProductsModal();
   closeLayer(el.checkoutModal);
 }
