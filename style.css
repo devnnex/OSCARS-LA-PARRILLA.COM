@@ -4712,15 +4712,47 @@ body:not(.admin-page) .side-link small {
 }
 
 #catalog .product-card {
-  --photo-inset: 10px;
+  --photo-inset: 16px;
+  min-height: 0;
   padding: var(--photo-inset);
   overflow: hidden;
+  gap: 12px;
+  border: 1px solid #413024;
+  border-radius: 18px;
+  background: #15100d;
+  box-shadow: none;
+}
+
+#catalog {
+  gap: 18px;
+}
+
+#catalog .product-card h3 {
+  margin: 0;
+  color: #fff2e8;
+  font-size: clamp(1.06rem, 2.7vw, 1.34rem);
+  line-height: 1.2;
+}
+
+#catalog .product-card p {
+  margin: 7px 0 0;
+  color: #c7b3a4;
+}
+
+#catalog .product-footer {
+  margin: 0;
+}
+
+#catalog .product-footer .add-btn {
+  min-width: 44px;
+  min-height: 44px;
+  box-shadow: none;
 }
 
 #catalog .product-visual {
   height: auto;
-  aspect-ratio: 4 / 3;
-  margin: calc(-1 * var(--photo-inset)) calc(-1 * var(--photo-inset)) 12px;
+  aspect-ratio: 1;
+  margin: calc(-1 * var(--photo-inset)) calc(-1 * var(--photo-inset)) 14px;
   border: 0;
   border-radius: 0;
   background: #17110e;
@@ -4733,48 +4765,126 @@ body:not(.admin-page) .side-link small {
   max-width: none;
   max-height: none;
   object-fit: cover;
+  object-position: center 60%;
   filter: none;
 }
 
+#catalog [data-product-id="prod-sandwiches-jaguar"] .product-visual img,
+.category-btn[data-category="sandwiches"] .category-cover img {
+  object-position: center 72%;
+}
+
+#catalog .product-visual-placeholder,
+#catalog .product-visual.image-load-error {
+  aspect-ratio: auto;
+  min-height: 76px;
+}
+
 #catalog [data-product-id^="prod-beb-"] .product-visual:has(img) {
+  aspect-ratio: 4 / 5;
   background: radial-gradient(ellipse at 50% 75%, #402619, #17110e 72%);
 }
 
 #catalog [data-product-id^="prod-beb-"] .product-visual img {
   box-sizing: border-box;
-  padding: 8px;
+  padding: 8px 12px;
   object-fit: contain;
+  object-position: center;
 }
 
 #product-modal .modal-card {
-  width: min(640px, 100%);
+  width: min(560px, 100%);
+  padding: 0;
+  border-radius: 22px;
+  border-color: #413024;
+  background: #15100d;
+}
+
+#product-modal .modal-card:has(.has-product-photo) {
+  width: min(960px, 100%);
 }
 
 #product-modal .modal-close {
   z-index: 1;
 }
 
+#modal-content.has-product-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.product-modal-details {
+  min-width: 0;
+  padding: 26px;
+}
+
+#product-modal .modal-title h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(1.65rem, 3.5vw, 2.4rem);
+  line-height: 1.1;
+}
+
 #product-modal .modal-product-visual {
   height: auto;
   aspect-ratio: auto;
   min-height: 0;
-  margin: 0 0 16px;
+  margin: 0;
   border: 0;
+  border-radius: 0;
   background: #17110e;
 }
 
 #product-modal .modal-product-visual img {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
   max-width: 100%;
-  max-height: 56svh;
-  object-fit: contain;
+  max-height: none;
   filter: none;
 }
 
-#product-modal .modal-product-visual:is(.product-visual-placeholder, .image-load-error) {
+#product-modal #modal-content[data-category="bebidas"] .modal-product-visual {
+  aspect-ratio: 4 / 5;
+  background: radial-gradient(ellipse at 50% 75%, #402619, #17110e 72%);
+}
+
+#product-modal #modal-content[data-category="bebidas"] .modal-product-visual img {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 18px;
+  object-fit: contain;
+}
+
+#product-modal .modal-product-visual.image-load-error {
   min-height: 110px;
+}
+
+body:not(.admin-page) .category-btn.active::after {
+  content: none;
+}
+
+body:not(.admin-page) .category-btn[data-category="bebidas"] .category-cover img {
+  object-fit: contain;
+  padding: 5px;
+}
+
+@media (max-width: 680px) {
+  #modal-content.has-product-photo { grid-template-columns: minmax(0, 1fr); }
+  .product-modal-details { padding: 20px; }
+  #product-modal .modal-product-visual img {
+    max-height: 62svh;
+    object-fit: cover;
+    object-position: center 64%;
+  }
+  #product-modal #modal-content[data-category="bebidas"] .modal-product-visual {
+    max-height: 52svh;
+  }
+}
+
+@media (max-width: 560px) {
+  #catalog:not([data-category="bebidas"]) { grid-template-columns: minmax(0, 1fr); }
+  #catalog[data-category="bebidas"] .product-card { --photo-inset: 12px; }
 }
 
 .checkout-fields {

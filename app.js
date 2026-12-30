@@ -884,7 +884,7 @@ function renderCategories() {
     const active = category.id === state.activeCategory ? "active" : "";
     const cover = categoryCoverImage(category);
     return `
-      <button class="category-btn ${active}" type="button" data-category="${escapeAttr(category.id)}">
+      <button class="category-btn ${active}" type="button" data-category="${escapeAttr(category.id)}" aria-pressed="${category.id === state.activeCategory}">
         <span class="category-cover skeleton-cover" aria-hidden="true">
           <img src="${escapeAttr(cover)}" alt="" loading="lazy">
         </span>
@@ -1046,6 +1046,11 @@ function handleMenuImageLoad(event) {
   event.target.closest(".category-cover")?.classList.remove("skeleton-cover");
 }
 
+function productDisplayDescription(product) {
+  const description = product.descripcion.trim();
+  return /^descripci[oó]n completa(?: y opciones)? no suministrada/i.test(description) ? "" : description;
+}
+
 function handleMenuImageError(event) {
   const image = event.target;
   if (!(image instanceof HTMLImageElement)) return;
@@ -1064,6 +1069,7 @@ function handleMenuImageError(event) {
 }
 
 function renderProducts() {
+  el.catalog.dataset.category = state.activeCategory;
   const products = getAvailableProducts().filter(product => {
     const categoryMatch = product.categoria_id === state.activeCategory;
     const text = `${product.nombre} ${product.descripcion} ${product.categoria_id}`.toLowerCase();
@@ -1077,16 +1083,13 @@ function renderProducts() {
 
   el.catalog.innerHTML = products.map(product => {
     const image = resolveProductImage(product);
+    const description = productDisplayDescription(product);
     return `
       <article class="product-card" data-product-id="${escapeAttr(product.producto_id)}">
         <div>
           ${image ? `<div class="product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" loading="lazy" decoding="async"></div>` : productVisualTemplate(product)}
-          <div class="product-meta">
-            <span>${escapeHtml(labelFromId(product.categoria_id))}</span>
-            <span class="product-rating">4.9</span>
-          </div>
           <h3>${escapeHtml(product.nombre)}</h3>
-          <p>${escapeHtml(product.descripcion || "Producto disponible para ordenar.")}</p>
+          ${description ? `<p>${escapeHtml(description)}</p>` : ""}
         </div>
         <div class="product-footer">
           <span class="price">${formatMoney(product.precio)}</span>
@@ -1125,14 +1128,19 @@ function openProductModal(productId, cartIndex = null) {
   }
 
   const image = resolveProductImage({ ...product, imagen: selectedOption?.image || product.imagen, selectedOptionLabel: selectedOption?.label });
+  const description = productDisplayDescription(product);
   let productQty = clampQuantity(cartItem?.qty || 1);
 
+  el.modalContent.dataset.productId = product.producto_id;
+  el.modalContent.dataset.category = product.categoria_id;
+  el.modalContent.classList.toggle("has-product-photo", Boolean(image));
   el.modalContent.innerHTML = `
-    ${image ? `<div class="modal-product-visual"><img id="modal-product-image" src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" decoding="async"></div>` : productVisualTemplate(product, "modal-product-visual")}
+    ${image ? `<div class="modal-product-visual"><img id="modal-product-image" src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" decoding="async"></div>` : ""}
+    <div class="product-modal-details">
     <div class="modal-title">
       <span class="eyebrow">${escapeHtml(labelFromId(product.categoria_id))}</span>
       <h2>${escapeHtml(product.nombre)}</h2>
-      <p>${escapeHtml(product.descripcion || "")}</p>
+      ${description ? `<p>${escapeHtml(description)}</p>` : ""}
       <strong class="price" id="selected-option-price">${formatMoney(getSelectedProductPrice(product, selectedOption))}</strong>
     </div>
 
@@ -1164,6 +1172,7 @@ function openProductModal(productId, cartIndex = null) {
         </div>
       </label>
       <button class="primary-btn" id="add-configured-product" type="button">${cartItem ? "Actualizar producto" : "Agregar al carrito"} <span id="modal-total"></span></button>
+    </div>
     </div>
   `;
 
