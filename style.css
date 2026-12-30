@@ -4698,3 +4698,191 @@ body:not(.admin-page) .side-link small {
     gap: 12px;
   }
 }
+
+/* Carta pública y confirmación del pedido */
+#hero-section {
+  aspect-ratio: 1600 / 586;
+  height: auto;
+  margin: 12px 0 22px;
+  background: #110d0a;
+}
+
+#hero-section img {
+  object-fit: cover;
+}
+
+#catalog .product-card {
+  --photo-inset: 10px;
+  padding: var(--photo-inset);
+  overflow: hidden;
+}
+
+#catalog .product-visual {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: calc(-1 * var(--photo-inset)) calc(-1 * var(--photo-inset)) 12px;
+  border: 0;
+  border-radius: 0;
+  background: #17110e;
+}
+
+#catalog .product-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  filter: none;
+}
+
+#product-modal .modal-card {
+  width: min(640px, 100%);
+}
+
+#product-modal .modal-close {
+  z-index: 1;
+}
+
+#product-modal .modal-product-visual {
+  height: auto;
+  aspect-ratio: auto;
+  min-height: 0;
+  margin: 0 0 16px;
+  border: 0;
+  background: #17110e;
+}
+
+#product-modal .modal-product-visual img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 56svh;
+  object-fit: contain;
+  filter: none;
+}
+
+#product-modal .modal-product-visual:is(.product-visual-placeholder, .image-load-error) {
+  min-height: 110px;
+}
+
+.checkout-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.checkout-fields > h2 {
+  margin: 0 40px 4px 0;
+}
+
+.order-result {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0 0 22px;
+  border: 1px solid #755339;
+  border-radius: 22px;
+  background: #17100d;
+  color: #fff2e8;
+  text-align: center;
+  box-shadow: 0 24px 80px #000a;
+}
+
+.order-result::backdrop { background: #090604dd; }
+.order-result-copy { padding: 6px 22px 14px; }
+.order-result-copy h2 { margin: 0 0 6px; font-size: clamp(1.4rem, 5vw, 1.95rem); }
+.order-result-copy p { margin: 0; color: #dfcbbb; line-height: 1.5; }
+.order-result-actions:not([hidden]) { display: grid; gap: 10px; padding: 0 22px; }
+.order-result-actions :is(a, button) { display: block; width: 100%; text-decoration: none; }
+
+.order-track {
+  position: relative;
+  height: 170px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 58% 80%, #7a32004f, transparent 65%);
+}
+
+.order-track::after {
+  position: absolute;
+  right: 0;
+  bottom: 34px;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: linear-gradient(90deg, transparent, #f47627, transparent);
+  opacity: .52;
+}
+
+.order-wheel {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  left: calc(56% - 50px);
+  width: 100px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #48403c;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#242121 0deg 15deg, #141212 15deg 30deg);
+  box-shadow: inset 0 0 0 7px #211d1b, 0 6px 16px #000b;
+}
+
+.order-wheel-rim {
+  width: 65%;
+  aspect-ratio: 1;
+  border: 3px solid #a9a299;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #e97a2a 0 12%, #393432 13% 19%, transparent 20%),
+    repeating-conic-gradient(#d8d0c3 0deg 9deg, #493f3a 12deg 45deg);
+}
+
+.order-smoke { position: absolute; inset: 0; }
+.order-smoke i {
+  position: absolute;
+  bottom: 28px;
+  left: 43%;
+  width: 54px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #dbd5cecc, #b6afa966 44%, transparent 72%);
+  opacity: 0;
+}
+
+.order-result[data-phase="sending"] .order-wheel {
+  animation: oscars-wheel-spin .36s linear infinite;
+}
+
+.order-result[data-phase="sending"] .order-smoke i,
+.order-result[data-phase="success"] .order-smoke i {
+  animation: oscars-tire-smoke 1.05s ease-out infinite;
+}
+
+.order-result .order-smoke i:nth-child(2) { animation-delay: .19s; }
+.order-result .order-smoke i:nth-child(3) { animation-delay: .38s; }
+
+.order-result[data-phase="success"] .order-wheel {
+  animation: oscars-tire-launch .68s ease-in forwards;
+}
+
+.order-result[data-phase="success"] .order-smoke i { animation-iteration-count: 1; }
+
+@keyframes oscars-wheel-spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes oscars-tire-smoke {
+  0% { transform: translate(0, 0) scale(.45); opacity: 0; }
+  22% { opacity: .9; }
+  100% { transform: translate(-150px, -35px) scale(2.4); opacity: 0; }
+}
+
+@keyframes oscars-tire-launch {
+  to { transform: translateX(250px) rotate(2turn); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-result .order-wheel, .order-result .order-smoke i { animation: none !important; }
+}

@@ -50,7 +50,9 @@ DEFAULT_OPERATION_CONFIG.deliveryZones = defaultDeliveryZones();
 const MAX_QTY = 999999;
 const MENU_FETCH_TIMEOUT_MS = 3800;
 const LOCAL_MENU_URL = "./data/menu.json";
-const ORDER_RECORD_FAST_TIMEOUT_MS = 1400;
+const ORDER_RECORD_TIMEOUT_MS = 9000;
+const MAX_ORDER_BYTES = 48 * 1024;
+const DEFAULT_HERO_IMAGE = "./images/bg-hero.webp";
 const MENU_CACHE_KEY = "chanchos_menu_cache_v5";
 const MENU_PENDING_KEY = "chanchos_menu_pending_v1";
 const SHARED_MENU_CHANGE_KEY = "oscars_menu_change_event_v1";
@@ -265,12 +267,8 @@ const el = {
   checkoutProductsFull: document.getElementById("checkout-products-full"),
   checkoutProductsDetail: document.getElementById("checkout-products-detail"),
   checkoutForm: document.getElementById("checkout-form"),
-  step1: document.getElementById("step1"),
-  step2: document.getElementById("step2"),
-  nextStep1: document.getElementById("next-step1"),
-  backStep2: document.getElementById("back-step2"),
   backToCart: document.getElementById("back-to-cart"),
-  clientSummary: document.getElementById("client-summary"),
+  confirmOrder: document.getElementById("confirm-order"),
   addressLabel: document.getElementById("address-label"),
   addressInput: document.getElementById("checkout-address"),
   addressHelper: document.getElementById("address-helper"),
@@ -348,6 +346,8 @@ async function init() {
 function bindEvents() {
   bindCategoryWheelScroll();
   bindCategoryPageActivity();
+  document.addEventListener("load", handleMenuImageLoad, true);
+  document.addEventListener("error", handleMenuImageError, true);
 
   el.search.addEventListener("input", event => {
     state.search = sanitizeCatalogSearch(event.currentTarget.value);
@@ -380,10 +380,10 @@ function bindEvents() {
     closeCheckout();
     openCart();
   });
-  el.nextStep1.addEventListener("click", goToCheckoutStep2);
-  el.backStep2.addEventListener("click", () => setCheckoutStep(1));
-  el.checkoutForm.addEventListener("change", updateCheckoutControls);
-  el.checkoutForm.addEventListener("input", updateCheckoutControls);
+  el.checkoutForm.addEventListener("change", event => {
+    if (["method", "payment"].includes(event.target.name)) updateCheckoutControls();
+  });
+  el.checkoutForm.elements.address.addEventListener("input", updateCheckoutControls);
   el.checkoutForm.addEventListener("submit", submitCheckout);
   el.transferInfo.addEventListener("click", event => {
     const downloadButton = event.target.closest("[data-download-qr]");
@@ -448,6 +448,7 @@ function bindEvents() {
   });
 
   window.addEventListener("keydown", event => {
+    if (document.getElementById("order-result")?.open) return;
     if (event.key === "Escape") {
       closeProductModal();
       closeCheckout();
@@ -830,7 +831,9 @@ function applyMenu(menu, options = {}) {
   state.categories = buildCategories(state.products);
   state.activeCategory = state.categories.some(category => category.id === state.activeCategory)
     ? state.activeCategory
-    : state.categories[0]?.id || "";
+    : state.categories.find(category => state.products.some(product =>
+      product.activo && product.categoria_id === category.id && product.imagen
+    ))?.id || state.categories[0]?.id || "";
   renderAll();
 }
 
@@ -858,13 +861,15 @@ function renderAll() {
 function renderHero() {
   if (!el.heroSection || !el.heroImage) return;
   const config = normalizeOperationConfig(state.operationConfig || {});
-  const image = normalizeManagedImageValue(config.heroImage);
-  el.heroSection.classList.toggle("is-empty", !image);
-  if (!image) {
-    el.heroImage.removeAttribute("src");
-    return;
+  const configured = normalizeManagedImageValue(config.heroImage);
+  const image = configured ? versionImageUrl(configured, config.heroImageUpdatedAt || state.updatedAt) : DEFAULT_HERO_IMAGE;
+  if (el.heroImage.getAttribute("src") !== image) {
+    el.heroImage.onerror = () => {
+      el.heroImage.onerror = null;
+      el.heroImage.src = DEFAULT_HERO_IMAGE;
+    };
+    el.heroImage.src = image;
   }
-  el.heroImage.src = versionImageUrl(image, config.heroImageUpdatedAt || state.updatedAt);
 }
 
 function renderCategories() {
@@ -881,7 +886,7 @@ function renderCategories() {
     return `
       <button class="category-btn ${active}" type="button" data-category="${escapeAttr(category.id)}">
         <span class="category-cover skeleton-cover" aria-hidden="true">
-          <img src="${escapeAttr(cover)}" alt="" loading="lazy" onload="this.parentElement.classList.remove('skeleton-cover')" onerror="this.onerror=null;this.src='${escapeAttr(categoryFallbackImage(category.id))}';this.parentElement.classList.remove('skeleton-cover');">
+          <img src="${escapeAttr(cover)}" alt="" loading="lazy">
         </span>
         <span class="category-card-meta">
           <strong>${escapeHtml(category.label)}</strong>
@@ -1033,8 +1038,29 @@ function categoryCoverImage(category) {
 }
 
 function categoryFallbackImage(categoryId) {
-  const product = getAvailableProducts().find(item => item.categoria_id === categoryId);
   return "./images/logo.png";
+}
+
+function handleMenuImageLoad(event) {
+  if (!(event.target instanceof HTMLImageElement)) return;
+  event.target.closest(".category-cover")?.classList.remove("skeleton-cover");
+}
+
+function handleMenuImageError(event) {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  const cover = image.closest(".category-cover");
+  if (cover) {
+    cover.classList.remove("skeleton-cover");
+    const fallback = categoryFallbackImage();
+    if (image.getAttribute("src") !== fallback) image.src = fallback;
+    else image.remove();
+    return;
+  }
+  const visual = image.closest(".product-visual, .modal-product-visual");
+  if (!visual) return;
+  visual.classList.add("image-load-error");
+  image.remove();
 }
 
 function renderProducts() {
@@ -1054,7 +1080,7 @@ function renderProducts() {
     return `
       <article class="product-card" data-product-id="${escapeAttr(product.producto_id)}">
         <div>
-          ${image ? `<div class="product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" loading="lazy" onerror="this.onerror=null;this.closest('.product-visual')?.classList.add('image-load-error');this.remove();"></div>` : productVisualTemplate(product)}
+          ${image ? `<div class="product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" loading="lazy" decoding="async"></div>` : productVisualTemplate(product)}
           <div class="product-meta">
             <span>${escapeHtml(labelFromId(product.categoria_id))}</span>
             <span class="product-rating">4.9</span>
@@ -1102,7 +1128,7 @@ function openProductModal(productId, cartIndex = null) {
   let productQty = clampQuantity(cartItem?.qty || 1);
 
   el.modalContent.innerHTML = `
-    ${image ? `<div class="modal-product-visual"><img id="modal-product-image" src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" onerror="this.onerror=null;this.closest('.modal-product-visual')?.classList.add('image-load-error');this.remove();"></div>` : productVisualTemplate(product, "modal-product-visual")}
+    ${image ? `<div class="modal-product-visual"><img id="modal-product-image" src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" decoding="async"></div>` : productVisualTemplate(product, "modal-product-visual")}
     <div class="modal-title">
       <span class="eyebrow">${escapeHtml(labelFromId(product.categoria_id))}</span>
       <h2>${escapeHtml(product.nombre)}</h2>
@@ -1150,7 +1176,8 @@ function openProductModal(productId, cartIndex = null) {
     qtyLabel.textContent = productQty;
     if (optionPriceLabel) optionPriceLabel.textContent = formatMoney(getSelectedProductPrice(product, selectedOption));
     if (modalImage) {
-      modalImage.src = resolveProductImage({ ...product, imagen: selectedOption?.image || product.imagen, selectedOptionLabel: selectedOption?.label });
+      const source = resolveProductImage({ ...product, imagen: selectedOption?.image || product.imagen, selectedOptionLabel: selectedOption?.label });
+      if (source && modalImage.getAttribute("src") !== source) modalImage.src = source;
     }
     const extrasTotal = Object.values(selectedExtras).reduce((sum, extra) => sum + moneyToBigInt(extra.precio) * qtyToBigInt(extra.qty), 0n);
     totalLabel.textContent = formatMoney(moneyToBigInt(getSelectedProductPrice(product, selectedOption)) * qtyToBigInt(productQty) + extrasTotal);
@@ -1539,7 +1566,7 @@ function openCheckout() {
     return;
   }
   closeCart();
-  setCheckoutStep(1);
+  delete el.paymentMethod.dataset.method;
   updateCheckoutControls();
   openLayer(el.checkoutModal);
 }
@@ -1652,14 +1679,18 @@ function cashMethods() {
     .filter(method => method.activo !== false && normalizeComparable(method.tipo) === "efectivo");
 }
 
-function renderPaymentOptions(method, currentValue) {
+function getAvailablePaymentMethods(method) {
   const allowedMethods = method === "domicilio"
     ? transferMethods()
     : [...cashMethods(), ...transferMethods()];
   const fallbackMethods = method === "domicilio"
     ? DEFAULT_OPERATION_CONFIG.paymentMethods.filter(item => normalizeComparable(item.tipo) !== "efectivo")
     : DEFAULT_OPERATION_CONFIG.paymentMethods;
-  const options = allowedMethods.length ? allowedMethods : fallbackMethods;
+  return allowedMethods.length ? allowedMethods : fallbackMethods;
+}
+
+function renderPaymentOptions(method, currentValue) {
+  const options = getAvailablePaymentMethods(method);
   el.paymentMethod.innerHTML = `<option value="" disabled>Selecciona una opción</option>${options.map(item => `
     <option value="${escapeAttr(item.method_id)}">${escapeHtml(item.nombre)}</option>
   `).join("")}`;
@@ -1841,29 +1872,13 @@ async function downloadQrImage(src) {
   }
 }
 
-function goToCheckoutStep2() {
-  const name = el.checkoutForm.elements.name.value.trim();
-  const phone = el.checkoutForm.elements.phone.value.trim();
-
-  if (!name || !phone) {
-    toast("Completa nombre y teléfono para continuar.");
-    return;
-  }
-
-  el.clientSummary.textContent = `${name} - ${phone}`;
-  setCheckoutStep(2);
-  updateCheckoutControls();
-}
-
-function setCheckoutStep(step) {
-  el.step1.classList.toggle("active", step === 1);
-  el.step2.classList.toggle("active", step === 2);
-}
-
 function updateCheckoutControls() {
   const previousPayment = el.paymentMethod.value;
   const quote = getCheckoutQuote();
-  renderPaymentOptions(quote.method, previousPayment);
+  if (el.paymentMethod.dataset.method !== quote.method) {
+    renderPaymentOptions(quote.method, previousPayment);
+    el.paymentMethod.dataset.method = quote.method;
+  }
   const payment = el.paymentMethod.value;
 
   el.addressLabel.classList.toggle("hidden", quote.method !== "domicilio");
@@ -1878,6 +1893,9 @@ function updateCheckoutControls() {
     ? (quote.zone ? formatMoney(quote.delivery) : "Por confirmar")
     : "$ 0";
   el.cartTotalCheckout.textContent = formatMoney(quote.total);
+  el.confirmOrder.textContent = quote.method === "domicilio" && !quote.zone
+    ? "Confirmar pedido"
+    : `Confirmar pedido · ${formatMoney(quote.total)}`;
   el.addressHelper.innerHTML = quote.method !== "domicilio"
     ? ""
     : deliveryHelperTemplate(quote);
@@ -1888,6 +1906,9 @@ function updateCheckoutControls() {
 async function submitCheckout(event) {
   event.preventDefault();
   const form = el.checkoutForm;
+  const submitButton = el.confirmOrder;
+  if (submitButton.disabled || !state.cart.length) return;
+
   const name = form.elements.name.value.trim();
   const phone = form.elements.phone.value.trim();
   const method = form.querySelector("input[name='method']:checked")?.value || "recoger";
@@ -1896,8 +1917,10 @@ async function submitCheckout(event) {
   const notes = form.elements.notes.value.trim();
   const quote = getCheckoutQuote();
 
-  if (!name || !phone || !payment) {
-    toast("Revisa los datos obligatorios.");
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!name || name.length > 100 || !/^[+\d\s().-]+$/.test(phone) || phone.length > 24 ||
+      phoneDigits.length < 7 || phoneDigits.length > 15 || !payment) {
+    toast("Revisa el nombre, el teléfono y la forma de pago.");
     return;
   }
 
@@ -1905,51 +1928,100 @@ async function submitCheckout(event) {
     toast("Agrega la dirección para el domicilio.");
     return;
   }
-  const selectedPayment = (state.operationConfig?.paymentMethods || []).find(item => item.method_id === payment);
+  if (!["mesa", "recoger", "domicilio"].includes(method) || address.length > 220 || notes.length > 400) {
+    toast("Revisa la entrega, la dirección y las notas del pedido.");
+    return;
+  }
+  const selectedPayment = getAvailablePaymentMethods(method).find(item => item.method_id === payment);
+  if (!selectedPayment) {
+    toast("Selecciona una forma de pago disponible.");
+    return;
+  }
   if (method === "domicilio" && normalizeComparable(selectedPayment?.tipo || "") === "efectivo") {
     toast("Para domicilio el pago debe ser por transferencia.");
     return;
   }
 
-  const order = buildCheckoutOrder({ name, phone, method, address, selectedPayment, payment, notes, quote });
+  const order = buildCheckoutOrder({ name, phone, method, address: method === "domicilio" ? address : "", selectedPayment, payment, notes, quote });
+  const body = JSON.stringify({ action: "createOrder", order });
+  if (new TextEncoder().encode(body).length > MAX_ORDER_BYTES) {
+    toast("El pedido es demasiado grande. Envíalo en partes.");
+    return;
+  }
   const lines = buildWhatsAppOrderLines(order, quote);
   const quoteUrl = `https://wa.me/${BUSINESS_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
-  const submitButton = form.querySelector("button[type='submit']");
-  if (submitButton) submitButton.disabled = true;
+  const dialog = document.getElementById("order-result");
+  const title = document.getElementById("order-result-title");
+  const message = document.getElementById("order-result-message");
+  const actions = document.getElementById("order-result-actions");
+  const whatsapp = document.getElementById("order-result-whatsapp");
+  const preventDismiss = event => event.preventDefault();
+  submitButton.disabled = true;
+  actions.hidden = true;
+  whatsapp.removeAttribute("href");
+  dialog.dataset.phase = "sending";
+  title.textContent = "Enviando tu pedido";
+  message.textContent = "Esperando confirmación de Oscar’s Parrilla.";
+  dialog.addEventListener("cancel", preventDismiss);
+  dialog.showModal();
+  let whatsappTimer;
+  dialog.addEventListener("close", () => {
+    window.clearTimeout(whatsappTimer);
+    whatsapp.removeAttribute("href");
+  }, { once: true });
 
-  recordOrder(order).catch(() => {});
-  state.cart = [];
-  renderCart();
-  el.checkoutForm.reset();
-  closeCheckout();
-  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-  window.location.href = quoteUrl;
+  try {
+    const confirmed = await recordOrder(body);
+    dialog.dataset.phase = confirmed ? "success" : "pending";
+    if (confirmed) {
+      title.textContent = "¡Pedido registrado!";
+      const reference = confirmed.data?.order?.order_id || confirmed.data?.order_id || "";
+      message.textContent = `${reference ? `Pedido ${reference}. ` : ""}Abriremos WhatsApp en 4 segundos.`;
+      state.cart = [];
+      form.reset();
+      delete el.paymentMethod.dataset.method;
+      renderCart();
+      closeCheckout();
+      whatsappTimer = window.setTimeout(() => {
+        if (dialog.open) window.location.assign(quoteUrl);
+      }, 4000);
+      whatsapp.href = quoteUrl;
+      whatsapp.textContent = "Continuar a WhatsApp";
+    } else {
+      title.textContent = "Confirmación pendiente";
+      message.textContent = "Tu carrito sigue guardado. Consulta por WhatsApp si recibimos el pedido antes de volver a enviarlo.";
+      const question = `Hola, ¿pueden confirmar si recibieron este pedido?\n\n${lines.join("\n")}`;
+      whatsapp.href = `https://wa.me/${BUSINESS_PHONE}?text=${encodeURIComponent(question)}`;
+      whatsapp.textContent = "Consultar por WhatsApp";
+    }
+    actions.querySelector("button").textContent = confirmed ? "Volver a la carta" : "Volver a mi pedido";
+    actions.hidden = false;
+    whatsapp.focus();
+  } finally {
+    dialog.removeEventListener("cancel", preventDismiss);
+    submitButton.disabled = false;
+  }
 }
 
-async function recordOrder(order) {
-  if (!API_URL.trim()) return false;
-
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), ORDER_RECORD_FAST_TIMEOUT_MS + 2600);
+async function recordOrder(body) {
   try {
-    const response = await fetch(API_URL.trim(), {
+    const endpoint = new URL(API_URL.trim());
+    if (endpoint.origin !== "https://script.google.com" || !/^\/macros\/s\/[\w-]+\/exec$/.test(endpoint.pathname)) return false;
+    const response = await fetch(endpoint, {
       method: "POST",
-      keepalive: true,
-      signal: controller.signal,
-      body: JSON.stringify({
-        action: "createOrder",
-        order
-      })
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      signal: AbortSignal.timeout(ORDER_RECORD_TIMEOUT_MS),
+      body
     });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return false;
+    const responder = new URL(response.url || endpoint);
+    if (responder.protocol !== "https:" || !["script.google.com", "script.googleusercontent.com"].includes(responder.hostname)) return false;
     const payload = await response.json();
-    if (!response.ok || !payload.ok) throw new Error(payload.error || `HTTP ${response.status}`);
-    return true;
-  } catch (error) {
-    console.warn("No se pudo registrar el pedido en la API", error);
-    toast("El pedido se enviará por WhatsApp. Si no aparece en admin, revisa la sincronización.");
+    return payload?.ok === true ? payload : false;
+  } catch {
     return false;
-  } finally {
-    window.clearTimeout(timeoutId);
   }
 }
 
