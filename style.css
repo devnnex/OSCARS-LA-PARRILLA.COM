@@ -4080,6 +4080,36 @@ body:not(.admin-page) .category-cover img {
   transition: transform 240ms ease;
 }
 
+body:not(.admin-page) .beverage-cover {
+  display: flex;
+  align-items: flex-end;
+  padding-inline: 5%;
+  background: radial-gradient(ellipse at 50% 84%, #5a341d, #17100d 76%);
+}
+
+.beverage-cover > span {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+}
+
+body:not(.admin-page) .beverage-cover > span img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  transform-origin: center 88%;
+}
+
+body:not(.admin-page) .beverage-cover > span:is(:first-child, :last-child) img {
+  height: 88%;
+}
+
 body:not(.admin-page) .category-btn:hover .category-cover img,
 body:not(.admin-page) .category-btn.active .category-cover img {
   transform: scale(1.045);
@@ -4702,7 +4732,7 @@ body:not(.admin-page) .side-link small {
 /* Carta pública y confirmación del pedido */
 #hero-section {
   position: relative;
-  aspect-ratio: 1600 / 586;
+  aspect-ratio: 1600 / 584;
   height: auto;
   margin: 12px 0 22px;
   background: #110d0a;

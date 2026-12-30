@@ -52,7 +52,7 @@ const MENU_FETCH_TIMEOUT_MS = 3800;
 const LOCAL_MENU_URL = "./data/menu.json";
 const ORDER_RECORD_TIMEOUT_MS = 9000;
 const MAX_ORDER_BYTES = 48 * 1024;
-const DEFAULT_HERO_IMAGE = "./images/bg-hero.webp";
+const DEFAULT_HERO_IMAGE = "./images/banner-principal.webp";
 const MENU_CACHE_KEY = "chanchos_menu_cache_v5";
 const MENU_PENDING_KEY = "chanchos_menu_pending_v1";
 const SHARED_MENU_CHANGE_KEY = "oscars_menu_change_event_v1";
@@ -62,36 +62,13 @@ const CATEGORY_AUTOPLAY_PAGE_IDLE_MS = 60000;
 const CLIENT_SYNC_SOURCE_ID = `index-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const SHARED_MENU_ACTIONS = new Set(["upsertProduct", "deleteProduct", "upsertExtra", "deleteExtra", "upsertOperationConfig"]);
 const EMAIL_AUTOFILL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-const STATIC_PRODUCT_IMAGES = [];
-
-const KNOWN_PRODUCT_IMAGES_BY_ID = {};
-
-const IMAGE_CATEGORY_GROUPS = {};
-
-const CATEGORY_DETECTION_ORDER = [];
-
-const IMAGE_MATCH_STOP_WORDS = new Set([
-  "bebida",
-  "bebidas",
-  "con",
-  "de",
-  "del",
-  "en",
-  "la",
-  "las",
-  "los",
-  "para",
-  "sabor",
-  "sabores",
-  "subcategoria"
-]);
-
-const IMAGE_MATCH_TYPE_WORDS = new Set([
-  "cerveza",
-  "gaseosa",
-  "granizado",
-  "limonada"
-]);
+const BEVERAGE_COVER_PRODUCTS = [
+  "prod-beb-lim-cereza",
+  "prod-beb-cer-pilsen",
+  "prod-beb-granizado-frutos-amarillos",
+  "prod-beb-cer-club-colombia-dorada",
+  "prod-beb-lim-pepino"
+];
 
 const CATEGORY_ORDER = [
   "bebidas",
@@ -972,12 +949,9 @@ function renderCategories() {
   el.categories.innerHTML = state.categories.map(category => {
     const count = counts[category.id] || 0;
     const active = category.id === state.activeCategory ? "active" : "";
-    const cover = categoryCoverImage(category);
     return `
       <button class="category-btn ${active}" type="button" data-category="${escapeAttr(category.id)}" aria-pressed="${category.id === state.activeCategory}">
-        <span class="category-cover skeleton-cover" aria-hidden="true">
-          <img src="${escapeAttr(cover)}" alt="" loading="lazy">
-        </span>
+        ${categoryCoverMarkup(category.id, available)}
         <span class="category-card-meta">
           <strong>${escapeHtml(category.label)}</strong>
           <small>(${count})</small>
@@ -1120,14 +1094,32 @@ function hideCategoryNotice() {
   state.categoryNoticeTimer = null;
 }
 
-function categoryCoverImage(category) {
-  const cover = (state.operationConfig?.categoryCovers || []).find(item => item.category_id === category.id);
-  if (cover?.image_url) return versionImageUrl(cover.image_url, cover.updated_at);
-  const product = getAvailableProducts().find(item => item.categoria_id === category.id && item.imagen);
-  return product ? resolveProductImage(product) : categoryFallbackImage(category.id);
+function categoryCoverMarkup(categoryId, products) {
+  const cover = (state.operationConfig?.categoryCovers || []).find(item => item.category_id === categoryId);
+  if (categoryId === "bebidas" && !cover?.image_url) {
+    const drinks = BEVERAGE_COVER_PRODUCTS
+      .map(id => products.find(product => product.producto_id === id && product.categoria_id === categoryId))
+      .filter(Boolean)
+      .map(resolveProductImage)
+      .filter(Boolean);
+    if (drinks.length > 1) {
+      return `
+        <span class="category-cover beverage-cover" aria-hidden="true">
+          ${drinks.map(src => `<span><img src="${escapeAttr(src)}" alt="" loading="lazy" decoding="async"></span>`).join("")}
+        </span>
+      `;
+    }
+  }
+
+  const product = products.find(item => item.categoria_id === categoryId && item.imagen);
+  const src = (cover?.image_url && versionImageUrl(cover.image_url, cover.updated_at)) ||
+    (product && resolveProductImage(product)) || categoryFallbackImage();
+  return `<span class="category-cover skeleton-cover" aria-hidden="true">
+    <img src="${escapeAttr(src)}" alt="" loading="lazy" decoding="async">
+  </span>`;
 }
 
-function categoryFallbackImage(categoryId) {
+function categoryFallbackImage() {
   return "./images/logo.png";
 }
 
@@ -1147,6 +1139,10 @@ function handleMenuImageError(event) {
   const cover = image.closest(".category-cover");
   if (cover) {
     cover.classList.remove("skeleton-cover");
+    if (cover.classList.contains("beverage-cover")) {
+      image.remove();
+      return;
+    }
     const fallback = categoryFallbackImage();
     if (image.getAttribute("src") !== fallback) image.src = fallback;
     else image.remove();
@@ -2120,7 +2116,11 @@ async function submitCheckout(event) {
     showCheckoutError("El pedido es demasiado grande. Envíalo en partes.");
     return;
   }
-  const lines = buildWhatsAppOrderLines(order, quote);
+  const whatsappDetails = {
+    notes,
+    location: method === "domicilio" ? state.checkoutLocation : "",
+    hasReceipt: Boolean(receipt)
+  };
   const dialog = document.getElementById("order-result");
   const title = document.getElementById("order-result-title");
   const message = document.getElementById("order-result-message");
@@ -2162,7 +2162,7 @@ async function submitCheckout(event) {
       message.textContent = receipt
         ? "Continúa en WhatsApp y adjunta el comprobante en el chat de Oscar’s."
         : "Abriremos WhatsApp en 4 segundos con el detalle de tu pedido.";
-      const confirmationLines = reference ? [lines[0], `Pedido: ${reference}`, ...lines.slice(1)] : lines;
+      const confirmationLines = buildWhatsAppOrderLines(order, quote, { ...whatsappDetails, reference });
       const quoteUrl = `https://wa.me/${BUSINESS_PHONE}?text=${encodeURIComponent(confirmationLines.join("\n"))}`;
       state.cart = [];
       form.reset();
@@ -2191,7 +2191,8 @@ async function submitCheckout(event) {
     } else {
       title.textContent = "Confirmación pendiente";
       message.textContent = "Tu carrito sigue guardado. Consulta por WhatsApp si recibimos el pedido antes de volver a enviarlo.";
-      const question = `Hola, ¿pueden confirmar si recibieron este pedido?\n\n${lines.join("\n")}`;
+      const lines = buildWhatsAppOrderLines(order, quote, whatsappDetails);
+      const question = ["Hola, ¿pueden confirmar si recibieron este pedido?", "", ...lines].join("\n");
       whatsapp.href = `https://wa.me/${BUSINESS_PHONE}?text=${encodeURIComponent(question)}`;
       whatsapp.textContent = "Consultar por WhatsApp";
     }
@@ -2262,51 +2263,56 @@ function normalizeCartItemForOrder(item) {
   };
 }
 
-function buildWhatsAppOrderLines(order, quote) {
+function buildWhatsAppOrderLines(order, quote, details = {}) {
   const isDelivery = order.metodo === "domicilio";
-  const isTable = order.metodo === "mesa";
   const methodText = isDelivery
     ? "Domicilio"
-    : (isTable ? "Comer en la mesa" : "Recoger en el local");
-  const deliveryText = isDelivery
-    ? (quote.zone ? `${formatMoney(quote.delivery)} (${quote.zone.nombre})` : "Por confirmar por WhatsApp")
-    : (isTable ? "Sin costo (comer en la mesa)" : "Sin costo (recoge en el local)");
-  const packagingText = isTable
-    ? "Sin costo (sin icopor)"
-    : `${formatMoney(quote.packaging)} (${getCartProductCount()} producto${getCartProductCount() === 1 ? "" : "s"} x ${formatMoney(getPackagingFee())})`;
+    : (order.metodo === "mesa" ? "Comer en el local" : "Recoger en el local");
   const lines = [
-    "🍔🍟 *Nuevo Pedido - Oscar's Parrilla ✅*",
-    `👤 Cliente: ${order.cliente}`,
-    `📞 Teléfono: ${order.telefono}`,
-    `🚚 Tipo: ${methodText}`,
-    ...(isDelivery ? [`🏠 Dirección: ${quote.address}`] : []),
-    ...(order.barrio ? [`📍 Barrio/Zona: ${order.barrio}`] : []),
-    `💳 Pago: ${order.pago}`,
+    "🧾 *Nuevo pedido · Oscar’s Parrilla* 🍔",
     "",
-    "🌭 *Detalle del pedido:*"
+    "👤 *Datos del pedido*",
+    ...(details.reference ? [`🧾 *Pedido:* ${details.reference}`] : []),
+    `*Cliente:* ${order.cliente}`,
+    `📞 *Teléfono:* ${order.telefono}`,
+    `${isDelivery ? "🚚" : "🏪"} *Entrega:* ${methodText}`,
+    ...(isDelivery ? [
+      `📍 *Barrio:* ${order.barrio}`,
+      `🏠 *Dirección:* ${quote.address}`,
+      ...(details.location ? [`🗺️ *Ubicación:* ${details.location}`] : [])
+    ] : []),
+    "",
+    "🍔 *Productos*"
   ];
 
   order.items.forEach((item, index) => {
     const itemTotal = moneyToBigInt(item.precio) * qtyToBigInt(item.cantidad);
-    const optionText = item.opcion ? ` (${item.opcion})` : "";
-    lines.push(`${index + 1}. ${item.cantidad}x ${item.nombre}${optionText} — *${formatMoney(itemTotal)}*`);
-    if (item.sabor) lines.push(`   🍕 Sabor: ${item.sabor}`);
-    if (item.extras?.length) {
-      item.extras.forEach(extra => {
-        const extraTotal = moneyToBigInt(extra.precio) * qtyToBigInt(extra.cantidad);
-        lines.push(`   ➕ ${extra.cantidad}x ${extra.nombre} (${formatMoney(extraTotal)})`);
-      });
+    if (index) lines.push("");
+    lines.push(`${index + 1}. *${item.cantidad} × ${item.nombre}* — ${formatMoney(itemTotal)}`);
+    if (item.opcion) lines.push(`   *Opción:* ${item.opcion}`);
+    if (item.sabor) lines.push(`   *Sabor:* ${item.sabor}`);
+    for (const extra of item.extras || []) {
+      const extraTotal = moneyToBigInt(extra.precio) * qtyToBigInt(extra.cantidad);
+      lines.push(`   ➕ ${extra.cantidad} × ${extra.nombre} — ${formatMoney(extraTotal)}`);
     }
   });
 
-  lines.push("");
-  lines.push(`🧮 Subtotal: ${formatMoney(quote.subtotal)}`);
-  lines.push(`🥡 Empaque: ${packagingText}`);
-  lines.push(`🚗 Envío: ${deliveryText}`);
-  lines.push(`💰 *Total: ${formatMoney(quote.total)}*`);
-  if (order.notas) {
-    lines.push(`📝 Notas: ${order.notas}`);
+  if (details.notes) {
+    lines.push("", "📝 *Indicaciones*", ...details.notes.split(/\r?\n/).map(line => `   ${line}`));
   }
+
+  lines.push(
+    "",
+    "💳 *Cobro*",
+    `*Método de pago:* ${order.pago}`,
+    `*Subtotal de productos:* ${formatMoney(quote.subtotal)}`,
+    ...(quote.packaging > 0n ? [`🥡 *Empaque:* ${formatMoney(quote.packaging)}`] : []),
+    ...(isDelivery ? [`🛵 *Domicilio:* ${formatMoney(quote.delivery)}`] : []),
+    `💰 *TOTAL A PAGAR: ${formatMoney(quote.total)}*`,
+    ...(details.hasReceipt ? ["📎 *Comprobante:* Lo adjunto en este chat."] : []),
+    "",
+    "✅ Quedo pendiente de la confirmación. ¡Gracias!"
+  );
   return lines;
 }
 
@@ -3046,65 +3052,9 @@ function productAllowsExtras(product) {
 }
 
 function resolveProductImage(product) {
-  const explicit = resolveImagePath(product.imagen);
+  const explicit = normalizeManagedImageValue(product.imagen);
   if (explicit) return versionImageUrl(explicit, product.updated_at);
   return "";
-}
-
-function getSmartProductImage(product) {
-  if (!STATIC_PRODUCT_IMAGES.length) return "";
-
-  const primaryText = normalizeImageKey(`${product?.nombre || ""} ${product?.option_label || ""} ${product?.selectedOptionLabel || ""}`);
-  const fullText = normalizeImageKey(`${primaryText} ${product?.descripcion || ""} ${product?.categoria_id || ""}`);
-  const productInfo = {
-    primaryTokens: getImageTokens(primaryText),
-    fullTokens: getImageTokens(fullText),
-    primaryCompact: compactImageKey(primaryText),
-    fullCompact: compactImageKey(fullText)
-  };
-
-  const ranked = STATIC_PRODUCT_IMAGES
-    .map(image => ({ image, score: smartImageScore(image, productInfo) }))
-    .filter(item => item.score >= 30)
-    .sort((a, b) => b.score - a.score);
-
-  return ranked[0]?.image || "";
-}
-
-function smartImageScore(image, productInfo) {
-  const imageText = normalizeImageKey(image.replace(/\.[a-z0-9]+$/i, ""));
-  const imageCompact = compactImageKey(imageText);
-  const imageTokens = getImageTokens(imageText);
-  const specificTokens = imageTokens.filter(token => !IMAGE_MATCH_TYPE_WORDS.has(token));
-  const specificCompact = specificTokens.join("");
-  const primaryTokenSet = new Set(productInfo.primaryTokens);
-  const fullTokenSet = new Set(productInfo.fullTokens);
-  let primaryScore = 0;
-  let secondaryScore = 0;
-
-  imageTokens.forEach(token => {
-    const isType = IMAGE_MATCH_TYPE_WORDS.has(token);
-    if (primaryTokenSet.has(token)) primaryScore += isType ? 8 : 34 + token.length;
-    if (fullTokenSet.has(token)) secondaryScore += isType ? 3 : 8 + token.length;
-  });
-
-  if (specificTokens.length > 1 && productInfo.primaryCompact.includes(specificCompact)) primaryScore += 52 + specificCompact.length;
-  if (specificTokens.length > 1 && productInfo.fullCompact.includes(specificCompact)) secondaryScore += 14 + specificCompact.length;
-  if (productInfo.primaryCompact.includes(imageCompact)) primaryScore += 20;
-
-  return primaryScore >= 30 ? primaryScore + secondaryScore : 0;
-}
-
-function isPizzaPlaceholderImage(value) {
-  return /(?:^|\/)pizza\d+\.png$/i.test(String(value || ""));
-}
-
-function productImageFallback(product) {
-  return "";
-}
-
-function resolveImagePath(value) {
-  return normalizeManagedImageValue(value);
 }
 
 function normalizeManagedImageValue(value) {
@@ -3131,24 +3081,6 @@ function versionImageUrl(url, version) {
   }
 }
 
-function getKnownProductImage(product) {
-  const productId = normalizeKnownProductId(product.producto_id || product.id);
-  const known = KNOWN_PRODUCT_IMAGES_BY_ID[productId];
-  if (!known) return "";
-
-  const sameCategory = normalizeCategoryId(product.categoria_id) === normalizeCategoryId(known.category);
-  if (!sameCategory) return "";
-
-  const currentName = compactImageKey(product.nombre);
-  const knownName = compactImageKey(known.name);
-  const sameProduct = currentName && knownName && (currentName.includes(knownName) || knownName.includes(currentName));
-  return sameProduct ? known.image : "";
-}
-
-function normalizeKnownProductId(value) {
-  return String(value || "").trim().replace(/^prod-/i, "");
-}
-
 function normalizeImageKey(value) {
   return String(value || "")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
@@ -3159,63 +3091,6 @@ function normalizeImageKey(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-}
-
-function compactImageKey(value) {
-  return normalizeImageKey(value).replace(/\s+/g, "");
-}
-
-function getImageTokens(value) {
-  return normalizeImageKey(value)
-    .split(" ")
-    .filter(token => (token.length > 2 || /^\d+$/.test(token)) && !IMAGE_MATCH_STOP_WORDS.has(token));
-}
-
-function detectCategoryFamily(categoryId, productName = "") {
-  const categoryKey = normalizeImageKey(categoryId);
-  const categoryCompact = compactImageKey(categoryId);
-  const nameKey = normalizeImageKey(productName);
-  const nameCompact = compactImageKey(productName);
-
-  const categoryFamily = CATEGORY_DETECTION_ORDER.find(family => {
-    const group = IMAGE_CATEGORY_GROUPS[family];
-    return group.aliases.some(alias => {
-      const aliasKey = normalizeImageKey(alias);
-      const aliasCompact = compactImageKey(alias);
-      return categoryKey.split(" ").includes(aliasKey) ||
-        categoryCompact.includes(aliasCompact);
-    });
-  });
-
-  if (categoryFamily) return categoryFamily;
-
-  return CATEGORY_DETECTION_ORDER.find(family => {
-    const group = IMAGE_CATEGORY_GROUPS[family];
-    return group.aliases.some(alias => {
-      const aliasKey = normalizeImageKey(alias);
-      const aliasCompact = compactImageKey(alias);
-      return nameKey.split(" ").includes(aliasKey) ||
-        nameCompact.includes(aliasCompact);
-    });
-  }) || "";
-}
-
-function detectImageFamilies(imageKey, imageCompact) {
-  return new Set(CATEGORY_DETECTION_ORDER.filter(family => {
-    const group = IMAGE_CATEGORY_GROUPS[family];
-    return group.aliases.some(alias => imageMatchesTerm(imageKey, imageCompact, alias));
-  }));
-}
-
-function imageMatchesTerm(imageKey, imageCompact, term) {
-  const termKey = normalizeImageKey(term);
-  const termCompact = compactImageKey(term);
-  return imageKey.split(" ").includes(termKey) || imageCompact.includes(termCompact);
-}
-
-function hasCategoryConflict(productFamily, imageFamilies) {
-  if (!imageFamilies.size || imageFamilies.has(productFamily)) return false;
-  return [...imageFamilies].some(family => family !== productFamily);
 }
 
 function getCartTotals() {
