@@ -352,6 +352,21 @@ function initHolidayMotion() {
   if (image.complete && image.naturalWidth) startBanner();
   else image.addEventListener("load", startBanner, { once: true });
 
+  const snow = document.getElementById("holiday-snow");
+  if (snow) {
+    const flakes = Array.from({ length: 16 }, (_, index) => {
+      const flake = document.createElement("i");
+      const duration = 12 + (index * 7 % 12);
+      flake.style.setProperty("--snow-x", `${3 + index * 37 % 94}%`);
+      flake.style.setProperty("--snow-size", `${2 + index % 4}px`);
+      flake.style.setProperty("--snow-drift", `${index % 2 ? 34 : -28}px`);
+      flake.style.setProperty("--snow-duration", `${duration}s`);
+      flake.style.setProperty("--snow-delay", `${-(index * 2.13 % duration)}s`);
+      return flake;
+    });
+    snow.replaceChildren(...flakes);
+  }
+
   toggle.addEventListener("click", () => {
     const paused = document.body.classList.toggle("holiday-motion-paused");
     toggle.setAttribute("aria-pressed", String(paused));
@@ -1179,6 +1194,7 @@ function openProductModal(productId, cartIndex = null) {
       </div>
     ` : ""}
 
+    </div>
     <div class="product-config">
       <label class="quantity-field">Cantidad
         <div class="quantity-stepper">
@@ -1188,7 +1204,6 @@ function openProductModal(productId, cartIndex = null) {
         </div>
       </label>
       <button class="primary-btn" id="add-configured-product" type="button">${cartItem ? "Actualizar producto" : "Agregar al carrito"} <span id="modal-total"></span></button>
-    </div>
     </div>
   `;
 
@@ -1291,7 +1306,10 @@ function openProductModal(productId, cartIndex = null) {
   });
 
   updateTotal();
+  const modalCard = el.modalContent.closest(".modal-card");
+  modalCard.scrollTop = 0;
   openLayer(el.productModal);
+  el.modalClose.focus({ preventScroll: true });
 }
 
 function productVisualTemplate(product, className = "product-visual") {
@@ -1434,9 +1452,9 @@ function extraRowTemplate(extra, qty) {
         <small>${formatMoney(extra.precio)}</small>
       </div>
       <div class="extra-controls">
-        <button type="button" data-extra-minus="${escapeAttr(extra.extra_id)}">-</button>
+        <button type="button" aria-label="Quitar ${escapeAttr(extra.nombre)}" data-extra-minus="${escapeAttr(extra.extra_id)}">−</button>
         <span data-extra-qty>${qty}</span>
-        <button type="button" data-extra-plus="${escapeAttr(extra.extra_id)}">+</button>
+        <button type="button" aria-label="Agregar ${escapeAttr(extra.nombre)}" data-extra-plus="${escapeAttr(extra.extra_id)}">+</button>
       </div>
     </div>
   `;
