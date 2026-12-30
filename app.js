@@ -49,7 +49,7 @@ function splitZoneNames(value = "") {
 DEFAULT_OPERATION_CONFIG.deliveryZones = defaultDeliveryZones();
 const MAX_QTY = 999999;
 const MENU_FETCH_TIMEOUT_MS = 3800;
-const MENU_SYNC_INTERVAL_MS = 2500;
+const LOCAL_MENU_URL = "./data/menu.json";
 const ORDER_RECORD_FAST_TIMEOUT_MS = 1400;
 const MENU_CACHE_KEY = "chanchos_menu_cache_v5";
 const MENU_PENDING_KEY = "chanchos_menu_pending_v1";
@@ -225,7 +225,6 @@ const state = {
   menuFingerprint: "",
   menuSyncInProgress: false,
   menuRefreshQueued: false,
-  menuPollTimer: null,
   updatedAt: "",
   categoryNoticeTimer: null,
   categoryAutoplayTimer: null,
@@ -338,7 +337,11 @@ async function init() {
   clearCachedMenu();
   renderAll();
   await loadMenu({ background: true });
-  startMenuRealtimeSync();
+  const refreshVisibleMenu = () => {
+    if (!document.hidden) void loadMenu({ background: true });
+  };
+  window.setInterval(refreshVisibleMenu, 30000);
+  document.addEventListener("visibilitychange", refreshVisibleMenu);
   window.setTimeout(() => resetCatalogSearch(true), 0);
 }
 
@@ -502,36 +505,26 @@ async function loadMenu(options = {}) {
   state.menuSyncInProgress = true;
   const hasMenu = state.products.length;
   if (!options.background || !hasMenu) setSync("Sincronizando");
-  const configuredUrl = API_URL.trim();
-
-  if (!configuredUrl) {
-    applyMenu(emptyRemoteMenu(), { force: true });
-    setSync("Sin conexión");
-    state.menuSyncInProgress = false;
-    return;
-  }
 
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), MENU_FETCH_TIMEOUT_MS);
   try {
-    const url = new URL(configuredUrl);
-    url.searchParams.set("action", "menu");
-    url.searchParams.set("_", Date.now().toString());
-
-    const response = await fetch(url.toString(), { method: "GET", cache: "no-store", signal: controller.signal });
+    const response = await fetch(LOCAL_MENU_URL, { cache: "no-cache", signal: controller.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-    const payload = await response.json();
-    if (!payload.ok) throw new Error(payload.error || "Respuesta inválida");
+    const menu = await response.json();
+    if (!Array.isArray(menu.products) || !Array.isArray(menu.extras)) {
+      throw new Error("Formato de carta inv?lido");
+    }
 
-    const remoteMenu = prepareFrontendMenu(payload.data || payload);
-    applyMenu(remoteMenu, { force: options.force });
-    setSync("Carta actualizada");
+    applyMenu(prepareFrontendMenu(menu), { force: options.force });
+    setSync("Carta local");
   } catch (error) {
     console.error(error);
-    applyMenu(emptyRemoteMenu(), { force: true });
-    setSync("Sin sincronizar");
-    toast("No se pudo sincronizar la carta desde Supabase.");
+    if (!hasMenu || !options.background) {
+      setSync("Carta local no disponible");
+      toast("No se pudo cargar la carta local.");
+    }
   } finally {
     state.menuSyncInProgress = false;
     window.clearTimeout(timeoutId);
@@ -540,27 +533,6 @@ async function loadMenu(options = {}) {
       window.setTimeout(() => loadMenu({ background: true, force: true }), 120);
     }
   }
-}
-
-function startMenuRealtimeSync() {
-  bindSharedMenuChangeListener();
-  window.clearInterval(state.menuPollTimer);
-  state.menuPollTimer = window.setInterval(() => {
-    loadMenu({ background: true });
-  }, MENU_SYNC_INTERVAL_MS);
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      loadMenu({ background: true, force: true });
-      scheduleCategoryAutoplay();
-    }
-  });
-  window.addEventListener("focus", () => {
-    loadMenu({ background: true, force: true });
-    scheduleCategoryAutoplay();
-  });
-  window.addEventListener("pageshow", scheduleCategoryAutoplay);
-  window.addEventListener("online", () => loadMenu({ background: true, force: true }));
 }
 
 function bindSharedMenuChangeListener() {
@@ -683,15 +655,6 @@ function clearCachedMenu() {
   } catch (error) {
     console.warn("No se pudo limpiar cache local de carta", error);
   }
-}
-
-function emptyRemoteMenu() {
-  return {
-    products: [],
-    extras: [],
-    operationConfig: state.operationConfig || DEFAULT_OPERATION_CONFIG,
-    updatedAt: new Date().toISOString()
-  };
 }
 
 function normalizeOperationConfig(config = {}) {
@@ -849,9 +812,7 @@ function normalizeStorefrontCategory(categoryId) {
 }
 
 function normalizeStorefrontImage(product, index) {
-  const explicit = String(product?.imagen || "").trim();
-  if (/^https?:\/\//i.test(explicit) || explicit.startsWith("data:")) return explicit;
-  return "";
+  return normalizeManagedImageValue(product?.imagen);
 }
 
 function applyMenu(menu, options = {}) {
@@ -1851,7 +1812,7 @@ async function copyText(text) {
 
 async function downloadQrImage(src) {
   if (!src) return;
-  const fileName = "qr-pago-oscars-parrilla.png";
+  const fileName = src.endsWith(".webp") ? "qr-pago-oscars-parrilla.webp" : "qr-pago-oscars-parrilla.png";
   try {
     const response = src.startsWith("data:")
       ? await fetch(src)
@@ -2874,6 +2835,7 @@ function resolveImagePath(value) {
 function normalizeManagedImageValue(value) {
   const image = String(value || "").trim();
   if (!image) return "";
+  if (/^\.\/images\/menu\/[a-z0-9-]+\.webp$/.test(image)) return image;
   if (/^https?:\/\//i.test(image) || image.startsWith("data:image/")) return image;
   return "";
 }

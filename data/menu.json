@@ -1,0 +1,1099 @@
+{
+  "products": [
+    {
+      "producto_id": "prod-beb-lim-soda",
+      "categoria_id": "bebidas",
+      "nombre": "Limonada en Soda",
+      "precio": 12000,
+      "descripcion": "Subcategoría: Limonadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 1,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-lim-pepino",
+      "categoria_id": "bebidas",
+      "nombre": "Limonada de Pepino",
+      "precio": 12000,
+      "descripcion": "Subcategoría: Limonadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 2,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-lim-hierbabuena",
+      "categoria_id": "bebidas",
+      "nombre": "Limonada de Hierbabuena",
+      "precio": 12000,
+      "descripcion": "Subcategoría: Limonadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 3,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-lim-uva",
+      "categoria_id": "bebidas",
+      "nombre": "Limonada de Uva",
+      "precio": 12000,
+      "descripcion": "Subcategoría: Limonadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 4,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-lim-mango",
+      "categoria_id": "bebidas",
+      "nombre": "Limonada de Mango",
+      "precio": 12000,
+      "descripcion": "Subcategoría: Limonadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 5,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-lim-cereza",
+      "categoria_id": "bebidas",
+      "nombre": "Limonada de Cereza",
+      "precio": 13000,
+      "descripcion": "Subcategoría: Limonadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 6,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-lim-coco",
+      "categoria_id": "bebidas",
+      "nombre": "Limonada de Coco",
+      "precio": 13000,
+      "descripcion": "Subcategoría: Limonadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 7,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-cer-original",
+      "categoria_id": "bebidas",
+      "nombre": "Original",
+      "precio": 5500,
+      "descripcion": "Subcategoría: Cervezas Nacionales.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 8,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-cer-light",
+      "categoria_id": "bebidas",
+      "nombre": "Light",
+      "precio": 5500,
+      "descripcion": "Subcategoría: Cervezas Nacionales.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 9,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-cer-pilsen",
+      "categoria_id": "bebidas",
+      "nombre": "Pilsen",
+      "precio": 5500,
+      "descripcion": "Subcategoría: Cervezas Nacionales.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 10,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-cer-poker",
+      "categoria_id": "bebidas",
+      "nombre": "Poker",
+      "precio": 5500,
+      "descripcion": "Subcategoría: Cervezas Nacionales.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 11,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-cer-andina",
+      "categoria_id": "bebidas",
+      "nombre": "Andina",
+      "precio": 5500,
+      "descripcion": "Subcategoría: Cervezas Nacionales.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 12,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-cer-club-colombia-dorada",
+      "categoria_id": "bebidas",
+      "nombre": "Club Colombia Dorada",
+      "precio": 7000,
+      "descripcion": "Subcategoría: Cervezas Nacionales.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 13,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-cer-coronita",
+      "categoria_id": "bebidas",
+      "nombre": "Coronita",
+      "precio": 8000,
+      "descripcion": "Subcategoría: Cervezas Importadas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 14,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-granizado-agua",
+      "categoria_id": "bebidas",
+      "nombre": "Granizado en Agua",
+      "precio": 9000,
+      "descripcion": "Subcategoría: Granizados. Sabores disponibles: Fresa, Limón, Mandarina, Naranja, Lulo, Maracuyá, Mango, Uva, Guanábana, Mora.",
+      "imagen": "",
+      "opciones": [
+        {
+          "id": "opt-granizado-agua-fresa",
+          "label": "Fresa",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-limon",
+          "label": "Limón",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-mandarina",
+          "label": "Mandarina",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-naranja",
+          "label": "Naranja",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-lulo",
+          "label": "Lulo",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-maracuya",
+          "label": "Maracuyá",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-mango",
+          "label": "Mango",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-uva",
+          "label": "Uva",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-guanabana",
+          "label": "Guanábana",
+          "price": 9000
+        },
+        {
+          "id": "opt-granizado-agua-mora",
+          "label": "Mora",
+          "price": 9000
+        }
+      ],
+      "orden": 15,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-granizado-leche",
+      "categoria_id": "bebidas",
+      "nombre": "Granizado en Leche",
+      "precio": 10000,
+      "descripcion": "Subcategoría: Granizados. Sabores disponibles: Fresa, Limón, Mandarina, Naranja, Lulo, Maracuyá, Mango, Uva, Guanábana, Mora.",
+      "imagen": "",
+      "opciones": [
+        {
+          "id": "opt-granizado-leche-fresa",
+          "label": "Fresa",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-limon",
+          "label": "Limón",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-mandarina",
+          "label": "Mandarina",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-naranja",
+          "label": "Naranja",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-lulo",
+          "label": "Lulo",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-maracuya",
+          "label": "Maracuyá",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-mango",
+          "label": "Mango",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-uva",
+          "label": "Uva",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-guanabana",
+          "label": "Guanábana",
+          "price": 10000
+        },
+        {
+          "id": "opt-granizado-leche-mora",
+          "label": "Mora",
+          "price": 10000
+        }
+      ],
+      "orden": 16,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-granizado-frutos-amarillos",
+      "categoria_id": "bebidas",
+      "nombre": "Granizado Frutos Amarillos",
+      "precio": 10500,
+      "descripcion": "Subcategoría: Granizados.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 17,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-granizado-frutos-rojos",
+      "categoria_id": "bebidas",
+      "nombre": "Granizado Frutos Rojos",
+      "precio": 10500,
+      "descripcion": "Subcategoría: Granizados.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 18,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-gaseosa-350",
+      "categoria_id": "bebidas",
+      "nombre": "Gaseosa 350 ml",
+      "precio": 5000,
+      "descripcion": "Subcategoría: Gaseosas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 19,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-gaseosa-pet-400",
+      "categoria_id": "bebidas",
+      "nombre": "Gaseosa PET 400 ml",
+      "precio": 6000,
+      "descripcion": "Subcategoría: Gaseosas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 20,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-gaseosa-15l",
+      "categoria_id": "bebidas",
+      "nombre": "Gaseosa 1.5 L",
+      "precio": 13000,
+      "descripcion": "Subcategoría: Gaseosas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 21,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-agua",
+      "categoria_id": "bebidas",
+      "nombre": "Botella de Agua",
+      "precio": 4000,
+      "descripcion": "Subcategoría: Otras Bebidas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 22,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-soda-michelada",
+      "categoria_id": "bebidas",
+      "nombre": "Soda Michelada",
+      "precio": 6000,
+      "descripcion": "Subcategoría: Otras Bebidas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 23,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-beb-michelada-cereza",
+      "categoria_id": "bebidas",
+      "nombre": "Michelada de Cereza",
+      "precio": 6000,
+      "descripcion": "Subcategoría: Otras Bebidas.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 24,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-oscars",
+      "categoria_id": "burgers",
+      "nombre": "Oscar's",
+      "precio": 50000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 25,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-hummer",
+      "categoria_id": "burgers",
+      "nombre": "Hummer",
+      "precio": 45000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 26,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-toyota-ranchera",
+      "categoria_id": "burgers",
+      "nombre": "Toyota Ranchera",
+      "precio": 29000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 27,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-ferrari",
+      "categoria_id": "burgers",
+      "nombre": "Ferrari",
+      "precio": 29000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 28,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-grand-cherokee",
+      "categoria_id": "burgers",
+      "nombre": "Grand Cherokee",
+      "precio": 29000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 29,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-mercedes-benz",
+      "categoria_id": "burgers",
+      "nombre": "Mercedes Benz",
+      "precio": 27000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 30,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-morgan",
+      "categoria_id": "burgers",
+      "nombre": "Morgan",
+      "precio": 26000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 31,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-chrysler",
+      "categoria_id": "burgers",
+      "nombre": "Chrysler",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 32,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-dodge",
+      "categoria_id": "burgers",
+      "nombre": "Dodge",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 33,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-ford",
+      "categoria_id": "burgers",
+      "nombre": "Ford",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 34,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-mazda",
+      "categoria_id": "burgers",
+      "nombre": "Mazda",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 35,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-burgers-renault-4",
+      "categoria_id": "burgers",
+      "nombre": "Renault 4",
+      "precio": 19000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 36,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-perros-mclaren",
+      "categoria_id": "perros",
+      "nombre": "McLaren",
+      "precio": 30000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 37,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-perros-peugeot",
+      "categoria_id": "perros",
+      "nombre": "Peugeot",
+      "precio": 24000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 38,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-perros-honda",
+      "categoria_id": "perros",
+      "nombre": "Honda",
+      "precio": 22000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 39,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-perros-maserati",
+      "categoria_id": "perros",
+      "nombre": "Maserati",
+      "precio": 22000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 40,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-perros-hilux",
+      "categoria_id": "perros",
+      "nombre": "Hilux",
+      "precio": 21000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 41,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-perros-chevrolet",
+      "categoria_id": "perros",
+      "nombre": "Chevrolet",
+      "precio": 19000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 42,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-perros-spark",
+      "categoria_id": "perros",
+      "nombre": "Spark",
+      "precio": 18000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 43,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-alitas-x6",
+      "categoria_id": "alitas",
+      "nombre": "Alitas x6",
+      "precio": 30000,
+      "descripcion": "Opciones: Apanadas, Asadas al carbón. Salsas disponibles: BBQ, Miel Mostaza, Picante Búfalo.",
+      "imagen": "",
+      "opciones": [
+        {
+          "id": "opt-alitas-x6-apanadas",
+          "label": "Apanadas",
+          "price": 30000
+        },
+        {
+          "id": "opt-alitas-x6-asadas-carbon",
+          "label": "Asadas al carbón",
+          "price": 30000
+        }
+      ],
+      "orden": 44,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-alitas-x12",
+      "categoria_id": "alitas",
+      "nombre": "Alitas x12",
+      "precio": 60000,
+      "descripcion": "Opciones: Apanadas, Asadas al carbón. Salsas disponibles: BBQ, Miel Mostaza, Picante Búfalo.",
+      "imagen": "",
+      "opciones": [
+        {
+          "id": "opt-alitas-x12-apanadas",
+          "label": "Apanadas",
+          "price": 60000
+        },
+        {
+          "id": "opt-alitas-x12-asadas-carbon",
+          "label": "Asadas al carbón",
+          "price": 60000
+        }
+      ],
+      "orden": 45,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-picadas-x2",
+      "categoria_id": "picadas",
+      "nombre": "Picada x2",
+      "precio": 48000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 46,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-picadas-x3",
+      "categoria_id": "picadas",
+      "nombre": "Picada x3",
+      "precio": 72000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 47,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-picadas-x4",
+      "categoria_id": "picadas",
+      "nombre": "Picada x4",
+      "precio": 96000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 48,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-desgranados-oscars",
+      "categoria_id": "desgranados",
+      "nombre": "Oscars",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 49,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-desgranados-kia",
+      "categoria_id": "desgranados",
+      "nombre": "Kia",
+      "precio": 15000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 50,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-sandwiches-oscars",
+      "categoria_id": "sandwiches",
+      "nombre": "Oscars",
+      "precio": 32000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 51,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-sandwiches-jaguar",
+      "categoria_id": "sandwiches",
+      "nombre": "Jaguar",
+      "precio": 30000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 52,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-oscars",
+      "categoria_id": "papas-especiales",
+      "nombre": "Oscar's",
+      "precio": 30000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 53,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-daewo",
+      "categoria_id": "papas-especiales",
+      "nombre": "Daewo",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 54,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-salchichoripollo",
+      "categoria_id": "papas-especiales",
+      "nombre": "Salchichoripollo",
+      "precio": 24000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 55,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-mitsubishi",
+      "categoria_id": "papas-especiales",
+      "nombre": "Mitsubishi",
+      "precio": 22000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 56,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-bmw",
+      "categoria_id": "papas-especiales",
+      "nombre": "BMW",
+      "precio": 21000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 57,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-jeep",
+      "categoria_id": "papas-especiales",
+      "nombre": "Jeep",
+      "precio": 20000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 58,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-tesla",
+      "categoria_id": "papas-especiales",
+      "nombre": "Tesla",
+      "precio": 19000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 59,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-papas-nissan",
+      "categoria_id": "papas-especiales",
+      "nombre": "Nissan",
+      "precio": 18000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 60,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-ensaladas-oscars",
+      "categoria_id": "ensaladas",
+      "nombre": "Oscar's",
+      "precio": 20000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 61,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-crepes-roll-royce",
+      "categoria_id": "crepes",
+      "nombre": "Roll Royce",
+      "precio": 30000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 62,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-crepes-dacia",
+      "categoria_id": "crepes",
+      "nombre": "Dacia",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 63,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-crepes-oscars",
+      "categoria_id": "crepes",
+      "nombre": "Oscars",
+      "precio": 22000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 64,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-patacones-oscars",
+      "categoria_id": "patacones",
+      "nombre": "Oscar's",
+      "precio": 28000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 65,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-patacones-skoda",
+      "categoria_id": "patacones",
+      "nombre": "Skoda",
+      "precio": 25000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 66,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-patacones-bentley",
+      "categoria_id": "patacones",
+      "nombre": "Bentley",
+      "precio": 24000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 67,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-cortes-churrasco-porsche",
+      "categoria_id": "cortes",
+      "nombre": "Churrasco Porsche",
+      "precio": 50000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 68,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-cortes-punta-anca-lamborghini",
+      "categoria_id": "cortes",
+      "nombre": "Punta de Anca Lamborghini",
+      "precio": 50000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 69,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-cortes-pechuga-land-rover",
+      "categoria_id": "cortes",
+      "nombre": "Pechuga Land Rover",
+      "precio": 45000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 70,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-cortes-pechuga-california",
+      "categoria_id": "cortes",
+      "nombre": "Pechuga California",
+      "precio": 50000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 71,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-cortes-costillas-aston-martin",
+      "categoria_id": "cortes",
+      "nombre": "Costillas Aston Martin",
+      "precio": 40000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 72,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-pizzetas-oscars",
+      "categoria_id": "pizzetas",
+      "nombre": "Oscar's",
+      "precio": 30000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 73,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-pizzetas-chery",
+      "categoria_id": "pizzetas",
+      "nombre": "Chery",
+      "precio": 30000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 74,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-pizzetas-lancia",
+      "categoria_id": "pizzetas",
+      "nombre": "Lancia",
+      "precio": 30000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 75,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-pizzetas-tesla",
+      "categoria_id": "pizzetas",
+      "nombre": "Tesla",
+      "precio": 27000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 76,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-pizzetas-genesis",
+      "categoria_id": "pizzetas",
+      "nombre": "Genesis",
+      "precio": 27000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 77,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-pizzetas-apolo",
+      "categoria_id": "pizzetas",
+      "nombre": "Apolo",
+      "precio": 27000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 78,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-pizzetas-rubicon",
+      "categoria_id": "pizzetas",
+      "nombre": "Rubicon",
+      "precio": 27000,
+      "descripcion": "Descripción completa no suministrada en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 79,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-menu-infantil-hamburguesa-mate",
+      "categoria_id": "menu-infantil",
+      "nombre": "Hamburguesa Mate",
+      "precio": 19000,
+      "descripcion": "Descripción completa y opciones no suministradas en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 80,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-menu-infantil-perro-guido",
+      "categoria_id": "menu-infantil",
+      "nombre": "Perro Guido",
+      "precio": 19000,
+      "descripcion": "Descripción completa y opciones no suministradas en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 81,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-menu-infantil-deditos-pollo-mc",
+      "categoria_id": "menu-infantil",
+      "nombre": "Deditos de Pollo MC",
+      "precio": 22000,
+      "descripcion": "Descripción completa y opciones no suministradas en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 82,
+      "activo": true
+    },
+    {
+      "producto_id": "prod-menu-infantil-pizzeta-sally",
+      "categoria_id": "menu-infantil",
+      "nombre": "Pizzeta Sally",
+      "precio": 22000,
+      "descripcion": "Descripción completa y opciones no suministradas en el menú fuente.",
+      "imagen": "",
+      "opciones": [],
+      "orden": 83,
+      "activo": true
+    }
+  ],
+  "extras": [
+    {
+      "extra_id": "extra-queso",
+      "nombre": "Queso extra",
+      "precio": 5000,
+      "orden": 1,
+      "activo": true
+    },
+    {
+      "extra_id": "extra-borde-queso",
+      "nombre": "Borde de queso",
+      "precio": 7000,
+      "orden": 2,
+      "activo": true
+    },
+    {
+      "extra_id": "extra-pepperoni",
+      "nombre": "Pepperoni extra",
+      "precio": 6000,
+      "orden": 3,
+      "activo": true
+    },
+    {
+      "extra_id": "extra-tocineta",
+      "nombre": "Tocineta extra",
+      "precio": 6500,
+      "orden": 4,
+      "activo": true
+    },
+    {
+      "extra_id": "extra-champinon",
+      "nombre": "Champiñones extra",
+      "precio": 4500,
+      "orden": 5,
+      "activo": true
+    },
+    {
+      "extra_id": "extra-jalapeno",
+      "nombre": "Jalapeños",
+      "precio": 3500,
+      "orden": 6,
+      "activo": true
+    },
+    {
+      "extra_id": "extra-salsa-ajo",
+      "nombre": "Salsa de ajo",
+      "precio": 2500,
+      "orden": 7,
+      "activo": true
+    },
+    {
+      "extra_id": "extra-salsa-picante",
+      "nombre": "Salsa picante",
+      "precio": 2500,
+      "orden": 8,
+      "activo": true
+    }
+  ]
+}
