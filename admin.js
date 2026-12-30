@@ -1994,12 +1994,14 @@ function openOrderDetailModal(orderId) {
   const items = parseOrderItems(order.items);
   const orderTotals = orderAdminTotals(order, items);
   const cleanNotes = cleanOrderNotes(order.notas || order.note || "");
+  const customerCode = formatOrderCustomerCode(order.order_id);
   el.orderDetailContent.innerHTML = `
     <span class="eyebrow">Detalle de orden</span>
     <div class="order-detail-heading">
       <div>
         <h2>Orden #${escapeHtml(order.order_number || order.displayNumber || "")}</h2>
         <p class="date-nowrap">${escapeHtml(formatDateTime(order.fecha))}</p>
+        ${customerCode ? `<p>Código del cliente <strong>${escapeHtml(customerCode)}</strong></p>` : ""}
       </div>
       <span class="status-pill order-status ${escapeAttr(orderStatusClass(order.estado))}">${escapeHtml(orderStatusLabel(order.estado))}</span>
     </div>

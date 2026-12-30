@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="dns-prefetch" href="//script.google.com">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=20261230-2">
+  <link rel="stylesheet" href="./style.css?v=20261230-3">
 </head>
 <body>
   <div class="holiday-snow" id="holiday-snow" aria-hidden="true"></div>
@@ -263,13 +263,13 @@
 
   <dialog class="order-result" id="order-result" aria-labelledby="order-result-title" aria-describedby="order-result-message">
     <div class="order-track" aria-hidden="true">
-      <video id="order-wheel-video" width="960" height="960" muted playsinline loop preload="none"></video>
+      <img id="order-wheel-image" src="./images/checkout-wheel-transparente.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
     </div>
     <div class="order-result-copy" role="status">
       <h2 id="order-result-title"></h2>
       <p id="order-result-message"></p>
       <div class="order-result-reference" id="order-result-reference" hidden>
-        <small>Número de pedido</small><strong></strong>
+        <small>Código de pedido</small><strong></strong>
       </div>
     </div>
     <div class="order-result-actions" id="order-result-actions" hidden>
@@ -426,6 +426,7 @@
     </div>
   </div>
 
-  <script src="./app.js?v=20261230-2"></script>
+  <script src="./order-reference.js"></script>
+  <script src="./app.js?v=20261230-3"></script>
 </body>
 </html>

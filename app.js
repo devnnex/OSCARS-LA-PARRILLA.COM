@@ -52,6 +52,8 @@ const MENU_FETCH_TIMEOUT_MS = 3800;
 const LOCAL_MENU_URL = "./data/menu.json";
 const ORDER_RECORD_TIMEOUT_MS = 9000;
 const MAX_ORDER_BYTES = 48 * 1024;
+const ORDER_WHEEL_STILL = "./images/checkout-wheel-transparente.webp";
+const ORDER_WHEEL_MOTION = "./images/checkout-wheel-transparente-animada.webp";
 const DEFAULT_HERO_IMAGE = "./images/banner-principal.webp";
 const MENU_CACHE_KEY = "chanchos_menu_cache_v5";
 const MENU_PENDING_KEY = "chanchos_menu_pending_v1";
@@ -198,6 +200,7 @@ const state = {
   checkoutReceiptFile: null,
   checkoutReceiptUrl: "",
   checkoutRedirectTimer: null,
+  checkoutWheelPreload: null,
   activeCategory: "",
   search: "",
   adminToken: "",
@@ -440,10 +443,14 @@ function bindEvents() {
   el.checkoutReceiptRemove.addEventListener("click", () => clearCheckoutReceipt());
   el.checkoutForm.addEventListener("submit", submitCheckout);
   const orderResult = document.getElementById("order-result");
+  const wheelImage = document.getElementById("order-wheel-image");
+  wheelImage.addEventListener("error", () => {
+    if (wheelImage.getAttribute("src") === ORDER_WHEEL_MOTION) wheelImage.src = ORDER_WHEEL_STILL;
+  });
   orderResult.addEventListener("close", () => {
     if (orderResult.open) return;
     window.clearTimeout(state.checkoutRedirectTimer);
-    document.getElementById("order-wheel-video").pause();
+    wheelImage.src = ORDER_WHEEL_STILL;
     document.getElementById("order-result-whatsapp").removeAttribute("href");
     document.getElementById("order-result-share-receipt").onclick = null;
   });
@@ -1672,12 +1679,15 @@ function openCheckout() {
   openLayer(el.checkoutModal);
   el.checkoutForm.querySelector(".checkout-fields").scrollTop = 0;
   el.backToCart.focus({ preventScroll: true });
-  const wheel = document.getElementById("order-wheel-video");
-  if (!navigator.connection?.saveData && !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      !wheel.getAttribute("src")) {
-    wheel.preload = "auto";
-    wheel.src = "./images/checkout-wheel.mp4";
+  document.getElementById("order-wheel-image").loading = "eager";
+  if (canAnimateOrderWheel() && !state.checkoutWheelPreload) {
+    state.checkoutWheelPreload = new Image();
+    state.checkoutWheelPreload.src = ORDER_WHEEL_MOTION;
   }
+}
+
+function canAnimateOrderWheel() {
+  return !navigator.connection?.saveData && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function getCheckoutQuote() {
@@ -2125,7 +2135,7 @@ async function submitCheckout(event) {
   const title = document.getElementById("order-result-title");
   const message = document.getElementById("order-result-message");
   const referenceBox = document.getElementById("order-result-reference");
-  const wheel = document.getElementById("order-wheel-video");
+  const wheel = document.getElementById("order-wheel-image");
   const actions = document.getElementById("order-result-actions");
   const whatsapp = document.getElementById("order-result-whatsapp");
   const shareReceipt = document.getElementById("order-result-share-receipt");
@@ -2143,20 +2153,16 @@ async function submitCheckout(event) {
   title.textContent = "Enviando tu pedido";
   message.textContent = "Esperando confirmación de Oscar’s Parrilla.";
   dialog.addEventListener("cancel", preventDismiss);
-  wheel.poster = "./images/checkout-wheel-poster.webp";
   dialog.showModal();
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    if (!wheel.getAttribute("src")) wheel.src = "./images/checkout-wheel.mp4";
-    wheel.play().catch(() => {});
-  }
+  wheel.src = canAnimateOrderWheel() ? ORDER_WHEEL_MOTION : ORDER_WHEEL_STILL;
   try {
     const confirmed = await recordOrder(body);
-    wheel.pause();
+    wheel.src = ORDER_WHEEL_STILL;
     dialog.dataset.phase = confirmed ? "success" : "pending";
     if (confirmed) {
       title.textContent = "¡Pedido registrado!";
       const record = confirmed.data?.order || confirmed.data || {};
-      const reference = record.order_number ? `#${record.order_number}` : String(record.order_id || "");
+      const reference = formatOrderCustomerCode(record.order_id);
       referenceBox.hidden = !reference;
       referenceBox.querySelector("strong").textContent = reference;
       message.textContent = receipt
@@ -2272,7 +2278,7 @@ function buildWhatsAppOrderLines(order, quote, details = {}) {
     "🧾 *Nuevo pedido · Oscar’s Parrilla* 🍔",
     "",
     "👤 *Datos del pedido*",
-    ...(details.reference ? [`🧾 *Pedido:* ${details.reference}`] : []),
+    ...(details.reference ? [`🧾 *Código de pedido:* ${details.reference}`] : []),
     `*Cliente:* ${order.cliente}`,
     `📞 *Teléfono:* ${order.telefono}`,
     `${isDelivery ? "🚚" : "🏪"} *Entrega:* ${methodText}`,
