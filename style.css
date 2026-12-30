@@ -4736,6 +4736,16 @@ body:not(.admin-page) .side-link small {
   filter: none;
 }
 
+#catalog [data-product-id^="prod-beb-"] .product-visual:has(img) {
+  background: radial-gradient(ellipse at 50% 75%, #402619, #17110e 72%);
+}
+
+#catalog [data-product-id^="prod-beb-"] .product-visual img {
+  box-sizing: border-box;
+  padding: 8px;
+  object-fit: contain;
+}
+
 #product-modal .modal-card {
   width: min(640px, 100%);
 }

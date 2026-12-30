@@ -6,7 +6,7 @@
       "nombre": "Limonada en Soda",
       "precio": 12000,
       "descripcion": "Subcategoría: Limonadas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-lim-soda-catalog.webp",
       "opciones": [],
       "orden": 1,
       "activo": true
@@ -17,7 +17,7 @@
       "nombre": "Limonada de Pepino",
       "precio": 12000,
       "descripcion": "Subcategoría: Limonadas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-lim-pepino-catalog.webp",
       "opciones": [],
       "orden": 2,
       "activo": true
@@ -28,7 +28,7 @@
       "nombre": "Limonada de Hierbabuena",
       "precio": 12000,
       "descripcion": "Subcategoría: Limonadas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-lim-hierbabuena-catalog.webp",
       "opciones": [],
       "orden": 3,
       "activo": true
@@ -39,7 +39,7 @@
       "nombre": "Limonada de Uva",
       "precio": 12000,
       "descripcion": "Subcategoría: Limonadas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-lim-uva-catalog.webp",
       "opciones": [],
       "orden": 4,
       "activo": true
@@ -61,7 +61,7 @@
       "nombre": "Limonada de Cereza",
       "precio": 13000,
       "descripcion": "Subcategoría: Limonadas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-lim-cereza-catalog.webp",
       "opciones": [],
       "orden": 6,
       "activo": true
@@ -72,7 +72,7 @@
       "nombre": "Limonada de Coco",
       "precio": 13000,
       "descripcion": "Subcategoría: Limonadas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-lim-coco-catalog.webp",
       "opciones": [],
       "orden": 7,
       "activo": true
@@ -94,7 +94,7 @@
       "nombre": "Light",
       "precio": 5500,
       "descripcion": "Subcategoría: Cervezas Nacionales.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-cer-light-catalog.webp",
       "opciones": [],
       "orden": 9,
       "activo": true
@@ -105,7 +105,7 @@
       "nombre": "Pilsen",
       "precio": 5500,
       "descripcion": "Subcategoría: Cervezas Nacionales.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-cer-pilsen-catalog.webp",
       "opciones": [],
       "orden": 10,
       "activo": true
@@ -116,7 +116,7 @@
       "nombre": "Poker",
       "precio": 5500,
       "descripcion": "Subcategoría: Cervezas Nacionales.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-cer-poker-catalog.webp",
       "opciones": [],
       "orden": 11,
       "activo": true
@@ -127,7 +127,7 @@
       "nombre": "Andina",
       "precio": 5500,
       "descripcion": "Subcategoría: Cervezas Nacionales.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-cer-andina-catalog.webp",
       "opciones": [],
       "orden": 12,
       "activo": true
@@ -138,7 +138,7 @@
       "nombre": "Club Colombia Dorada",
       "precio": 7000,
       "descripcion": "Subcategoría: Cervezas Nacionales.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-cer-club-colombia-dorada-catalog.webp",
       "opciones": [],
       "orden": 13,
       "activo": true
@@ -149,7 +149,7 @@
       "nombre": "Coronita",
       "precio": 8000,
       "descripcion": "Subcategoría: Cervezas Importadas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-cer-coronita-catalog.webp",
       "opciones": [],
       "orden": 14,
       "activo": true
@@ -160,7 +160,7 @@
       "nombre": "Granizado en Agua",
       "precio": 9000,
       "descripcion": "Subcategoría: Granizados. Sabores disponibles: Fresa, Limón, Mandarina, Naranja, Lulo, Maracuyá, Mango, Uva, Guanábana, Mora.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-granizado-agua-catalog.webp",
       "opciones": [
         {
           "id": "opt-granizado-agua-fresa",
@@ -175,7 +175,8 @@
         {
           "id": "opt-granizado-agua-mandarina",
           "label": "Mandarina",
-          "price": 9000
+          "price": 9000,
+          "image": "./images/menu/product-beb-granizado-agua-mandarina-catalog.webp"
         },
         {
           "id": "opt-granizado-agua-naranja",
@@ -195,7 +196,8 @@
         {
           "id": "opt-granizado-agua-mango",
           "label": "Mango",
-          "price": 9000
+          "price": 9000,
+          "image": "./images/menu/product-beb-granizado-agua-mango-catalog.webp"
         },
         {
           "id": "opt-granizado-agua-uva",
@@ -222,7 +224,7 @@
       "nombre": "Granizado en Leche",
       "precio": 10000,
       "descripcion": "Subcategoría: Granizados. Sabores disponibles: Fresa, Limón, Mandarina, Naranja, Lulo, Maracuyá, Mango, Uva, Guanábana, Mora.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-granizado-leche-catalog.webp",
       "opciones": [
         {
           "id": "opt-granizado-leche-fresa",
@@ -284,7 +286,7 @@
       "nombre": "Granizado Frutos Amarillos",
       "precio": 10500,
       "descripcion": "Subcategoría: Granizados.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-granizado-frutos-amarillos-catalog.webp",
       "opciones": [],
       "orden": 17,
       "activo": true
@@ -295,7 +297,7 @@
       "nombre": "Granizado Frutos Rojos",
       "precio": 10500,
       "descripcion": "Subcategoría: Granizados.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-granizado-frutos-rojos-catalog.webp",
       "opciones": [],
       "orden": 18,
       "activo": true
@@ -306,7 +308,7 @@
       "nombre": "Gaseosa 350 ml",
       "precio": 5000,
       "descripcion": "Subcategoría: Gaseosas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-gaseosa-350-catalog.webp",
       "opciones": [],
       "orden": 19,
       "activo": true
@@ -317,7 +319,7 @@
       "nombre": "Gaseosa PET 400 ml",
       "precio": 6000,
       "descripcion": "Subcategoría: Gaseosas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-gaseosa-pet-400-catalog.webp",
       "opciones": [],
       "orden": 20,
       "activo": true
@@ -328,7 +330,7 @@
       "nombre": "Gaseosa 1.5 L",
       "precio": 13000,
       "descripcion": "Subcategoría: Gaseosas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-gaseosa-15l-catalog.webp",
       "opciones": [],
       "orden": 21,
       "activo": true
@@ -339,7 +341,7 @@
       "nombre": "Botella de Agua",
       "precio": 4000,
       "descripcion": "Subcategoría: Otras Bebidas.",
-      "imagen": "",
+      "imagen": "./images/menu/product-beb-agua-catalog.webp",
       "opciones": [],
       "orden": 22,
       "activo": true
