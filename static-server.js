@@ -90,18 +90,20 @@ async function saveMenuImage(req, res, target) {
     const imageUrl = `./images/menu/${filename}`;
     const previous = destination.record[destination.field];
     destination.record[destination.field] = imageUrl;
+    const menuJson = JSON.stringify(menu, null, 2) + "\n";
     const pendingMenu = `${menuPath}.tmp`;
     try {
       fs.mkdirSync(uploadFolder, { recursive: true });
       fs.writeFileSync(imagePath, image, { flag: "wx" });
-      fs.writeFileSync(pendingMenu, JSON.stringify(menu, null, 2) + "\n");
+      fs.writeFileSync(pendingMenu, menuJson);
       fs.renameSync(pendingMenu, menuPath);
     } catch (error) {
       fs.rmSync(imagePath, { force: true });
       fs.rmSync(pendingMenu, { force: true });
       throw error;
     }
-    if (/^\.\/images\/menu\/[a-z0-9-]+\.webp$/.test(previous || "")) {
+    if (/^\.\/images\/menu\/[a-z0-9-]+\.webp$/.test(previous || "") &&
+        !menuJson.includes(JSON.stringify(previous))) {
       fs.unlink(path.join(root, previous), () => {});
     }
     send(res, 200, JSON.stringify({ imageUrl }), "application/json");

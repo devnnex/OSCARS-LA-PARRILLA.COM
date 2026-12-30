@@ -372,7 +372,7 @@
       "nombre": "Oscar's",
       "precio": 50000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-oscars-foto15.webp",
       "opciones": [],
       "orden": 25,
       "activo": true
@@ -383,7 +383,7 @@
       "nombre": "Hummer",
       "precio": 45000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-hummer-foto15.webp",
       "opciones": [],
       "orden": 26,
       "activo": true
@@ -394,7 +394,7 @@
       "nombre": "Toyota Ranchera",
       "precio": 29000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-toyota-ranchera-catalog.webp",
       "opciones": [],
       "orden": 27,
       "activo": true
@@ -405,7 +405,7 @@
       "nombre": "Ferrari",
       "precio": 29000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-ferrari-catalog.webp",
       "opciones": [],
       "orden": 28,
       "activo": true
@@ -416,7 +416,7 @@
       "nombre": "Grand Cherokee",
       "precio": 29000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-grand-cherokee-catalog.webp",
       "opciones": [],
       "orden": 29,
       "activo": true
@@ -438,7 +438,7 @@
       "nombre": "Morgan",
       "precio": 26000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-morgan-catalog.webp",
       "opciones": [],
       "orden": 31,
       "activo": true
@@ -449,7 +449,7 @@
       "nombre": "Chrysler",
       "precio": 25000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-chrysler-catalog.webp",
       "opciones": [],
       "orden": 32,
       "activo": true
@@ -460,7 +460,7 @@
       "nombre": "Dodge",
       "precio": 25000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-dodge-catalog.webp",
       "opciones": [],
       "orden": 33,
       "activo": true
@@ -471,7 +471,7 @@
       "nombre": "Ford",
       "precio": 25000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-ford-catalog.webp",
       "opciones": [],
       "orden": 34,
       "activo": true
@@ -482,7 +482,7 @@
       "nombre": "Mazda",
       "precio": 25000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-mazda-catalog.webp",
       "opciones": [],
       "orden": 35,
       "activo": true
@@ -493,7 +493,7 @@
       "nombre": "Renault 4",
       "precio": 19000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-burgers-renault-4-catalog.webp",
       "opciones": [],
       "orden": 36,
       "activo": true
@@ -504,7 +504,7 @@
       "nombre": "McLaren",
       "precio": 30000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-perros-mclaren-catalog.webp",
       "opciones": [],
       "orden": 37,
       "activo": true
@@ -515,7 +515,7 @@
       "nombre": "Peugeot",
       "precio": 24000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-perros-peugeot-catalog.webp",
       "opciones": [],
       "orden": 38,
       "activo": true
@@ -526,7 +526,7 @@
       "nombre": "Honda",
       "precio": 22000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-perros-honda-catalog.webp",
       "opciones": [],
       "orden": 39,
       "activo": true
@@ -537,7 +537,7 @@
       "nombre": "Maserati",
       "precio": 22000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-perros-maserati-catalog.webp",
       "opciones": [],
       "orden": 40,
       "activo": true
@@ -548,7 +548,7 @@
       "nombre": "Hilux",
       "precio": 21000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-perros-hilux-catalog.webp",
       "opciones": [],
       "orden": 41,
       "activo": true
@@ -559,7 +559,7 @@
       "nombre": "Chevrolet",
       "precio": 19000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-perros-chevrolet-catalog.webp",
       "opciones": [],
       "orden": 42,
       "activo": true
@@ -570,7 +570,7 @@
       "nombre": "Spark",
       "precio": 18000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-perros-spark-catalog.webp",
       "opciones": [],
       "orden": 43,
       "activo": true
@@ -581,7 +581,7 @@
       "nombre": "Alitas x6",
       "precio": 30000,
       "descripcion": "Opciones: Apanadas, Asadas al carbón. Salsas disponibles: BBQ, Miel Mostaza, Picante Búfalo.",
-      "imagen": "",
+      "imagen": "./images/menu/product-alitas-x6-catalog.webp",
       "opciones": [
         {
           "id": "opt-alitas-x6-apanadas",
@@ -603,7 +603,7 @@
       "nombre": "Alitas x12",
       "precio": 60000,
       "descripcion": "Opciones: Apanadas, Asadas al carbón. Salsas disponibles: BBQ, Miel Mostaza, Picante Búfalo.",
-      "imagen": "",
+      "imagen": "./images/menu/product-alitas-x6-catalog.webp",
       "opciones": [
         {
           "id": "opt-alitas-x12-apanadas",
@@ -625,7 +625,7 @@
       "nombre": "Picada x2",
       "precio": 48000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-picadas-x2-catalog.webp",
       "opciones": [],
       "orden": 46,
       "activo": true
@@ -636,7 +636,7 @@
       "nombre": "Picada x3",
       "precio": 72000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-picadas-x3-catalog.webp",
       "opciones": [],
       "orden": 47,
       "activo": true
@@ -647,7 +647,7 @@
       "nombre": "Picada x4",
       "precio": 96000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-picadas-x4-catalog.webp",
       "opciones": [],
       "orden": 48,
       "activo": true
@@ -658,7 +658,7 @@
       "nombre": "Oscars",
       "precio": 25000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-desgranados-oscars-catalog.webp",
       "opciones": [],
       "orden": 49,
       "activo": true
@@ -669,7 +669,7 @@
       "nombre": "Kia",
       "precio": 15000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-desgranados-kia-catalog.webp",
       "opciones": [],
       "orden": 50,
       "activo": true
@@ -680,7 +680,7 @@
       "nombre": "Oscars",
       "precio": 32000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-sandwiches-oscars-catalog.webp",
       "opciones": [],
       "orden": 51,
       "activo": true
@@ -691,7 +691,7 @@
       "nombre": "Jaguar",
       "precio": 30000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-sandwiches-jaguar-catalog.webp",
       "opciones": [],
       "orden": 52,
       "activo": true
@@ -702,7 +702,7 @@
       "nombre": "Oscar's",
       "precio": 30000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-papas-oscars-catalog.webp",
       "opciones": [],
       "orden": 53,
       "activo": true
@@ -713,7 +713,7 @@
       "nombre": "Daewo",
       "precio": 25000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-papas-daewo-catalog.webp",
       "opciones": [],
       "orden": 54,
       "activo": true
@@ -735,7 +735,7 @@
       "nombre": "Mitsubishi",
       "precio": 22000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-papas-mitsubishi-catalog.webp",
       "opciones": [],
       "orden": 56,
       "activo": true
@@ -746,7 +746,7 @@
       "nombre": "BMW",
       "precio": 21000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-papas-bmw-catalog.webp",
       "opciones": [],
       "orden": 57,
       "activo": true
@@ -757,7 +757,7 @@
       "nombre": "Jeep",
       "precio": 20000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-papas-jeep-catalog.webp",
       "opciones": [],
       "orden": 58,
       "activo": true
@@ -768,7 +768,7 @@
       "nombre": "Tesla",
       "precio": 19000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-papas-tesla-catalog.webp",
       "opciones": [],
       "orden": 59,
       "activo": true
@@ -779,7 +779,7 @@
       "nombre": "Nissan",
       "precio": 18000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-papas-nissan-catalog.webp",
       "opciones": [],
       "orden": 60,
       "activo": true
@@ -790,7 +790,7 @@
       "nombre": "Oscar's",
       "precio": 20000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-ensaladas-oscars-catalog.webp",
       "opciones": [],
       "orden": 61,
       "activo": true
@@ -823,7 +823,7 @@
       "nombre": "Oscars",
       "precio": 22000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-crepes-oscars-catalog.webp",
       "opciones": [],
       "orden": 64,
       "activo": true
@@ -834,7 +834,7 @@
       "nombre": "Oscar's",
       "precio": 28000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-patacones-oscars-catalog.webp",
       "opciones": [],
       "orden": 65,
       "activo": true
@@ -867,7 +867,7 @@
       "nombre": "Churrasco Porsche",
       "precio": 50000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-cortes-churrasco-porsche-catalog.webp",
       "opciones": [],
       "orden": 68,
       "activo": true
@@ -878,7 +878,7 @@
       "nombre": "Punta de Anca Lamborghini",
       "precio": 50000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-cortes-punta-anca-lamborghini-catalog.webp",
       "opciones": [],
       "orden": 69,
       "activo": true
@@ -889,7 +889,7 @@
       "nombre": "Pechuga Land Rover",
       "precio": 45000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-cortes-pechuga-land-rover-catalog.webp",
       "opciones": [],
       "orden": 70,
       "activo": true
@@ -900,7 +900,7 @@
       "nombre": "Pechuga California",
       "precio": 50000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-cortes-pechuga-california-catalog.webp",
       "opciones": [],
       "orden": 71,
       "activo": true
@@ -911,7 +911,7 @@
       "nombre": "Costillas Aston Martin",
       "precio": 40000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-cortes-costillas-aston-martin-catalog.webp",
       "opciones": [],
       "orden": 72,
       "activo": true
@@ -922,7 +922,7 @@
       "nombre": "Oscar's",
       "precio": 30000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-pizzetas-oscars-catalog.webp",
       "opciones": [],
       "orden": 73,
       "activo": true
@@ -933,7 +933,7 @@
       "nombre": "Chery",
       "precio": 30000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-pizzetas-chery-catalog.webp",
       "opciones": [],
       "orden": 74,
       "activo": true
@@ -966,7 +966,7 @@
       "nombre": "Genesis",
       "precio": 27000,
       "descripcion": "Descripción completa no suministrada en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-pizzetas-genesis-catalog.webp",
       "opciones": [],
       "orden": 77,
       "activo": true
@@ -1032,7 +1032,7 @@
       "nombre": "Pizzeta Sally",
       "precio": 22000,
       "descripcion": "Descripción completa y opciones no suministradas en el menú fuente.",
-      "imagen": "",
+      "imagen": "./images/menu/product-menu-infantil-pizzeta-sally-catalog.webp",
       "opciones": [],
       "orden": 83,
       "activo": true
