@@ -1088,6 +1088,7 @@ function renderProducts() {
       <article class="product-card" data-product-id="${escapeAttr(product.producto_id)}">
         <div>
           ${image ? `<div class="product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" loading="lazy" decoding="async"></div>` : productVisualTemplate(product)}
+          ${product.categoria_id === "bebidas" ? '<div class="product-meta"><span>Bebidas</span></div>' : ""}
           <h3>${escapeHtml(product.nombre)}</h3>
           ${description ? `<p>${escapeHtml(description)}</p>` : ""}
         </div>
