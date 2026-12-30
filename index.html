@@ -15,11 +15,16 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="dns-prefetch" href="//script.google.com">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=20261229-7">
+  <link rel="stylesheet" href="./style.css?v=20261229-8">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
+      <div class="holiday-lights" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
       <button class="icon-btn menu-toggle" id="menu-btn" aria-label="Abrir menú" type="button">
         <span></span><span></span><span></span>
       </button>
@@ -42,6 +47,8 @@
     <main class="main" id="inicio">
       <section class="hero" id="hero-section" aria-label="Oscar's Parrilla">
         <img id="hero-image" src="./images/bg-hero.webp" alt="Oscar's Parrilla" width="1600" height="586" fetchpriority="high" decoding="async">
+        <img id="holiday-hero-image" src="./images/bg-navidad.webp" alt="" width="1600" height="584" decoding="async" fetchpriority="low">
+        <button id="holiday-motion-toggle" class="holiday-motion-toggle" type="button" aria-label="Pausar animaciones navideñas" aria-pressed="false"><span aria-hidden="true"></span></button>
       </section>
       <span class="sr-only" id="store-status">Lunes a domingo, 5:00 p.m. - 11:00 p.m.</span>
       <span class="sr-only" id="sync-status">Sincronizando</span>
@@ -357,6 +364,6 @@
     </div>
   </div>
 
-  <script src="./app.js?v=20261229-7"></script>
+  <script src="./app.js?v=20261229-8"></script>
 </body>
 </html>

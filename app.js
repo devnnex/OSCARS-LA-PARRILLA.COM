@@ -330,6 +330,7 @@ document.addEventListener("DOMContentLoaded", init);
 async function init() {
   resetCatalogSearch(false);
   bindEvents();
+  initHolidayMotion();
   bindAdminMoneyInputs();
   disableSearchAutofill();
   clearCachedMenu();
@@ -341,6 +342,20 @@ async function init() {
   window.setInterval(refreshVisibleMenu, 30000);
   document.addEventListener("visibilitychange", refreshVisibleMenu);
   window.setTimeout(() => resetCatalogSearch(true), 0);
+}
+
+function initHolidayMotion() {
+  const image = document.getElementById("holiday-hero-image");
+  const toggle = document.getElementById("holiday-motion-toggle");
+  if (!image || !toggle) return;
+  const startBanner = () => el.heroSection.classList.add("holiday-banner-ready");
+  if (image.complete && image.naturalWidth) startBanner();
+  else image.addEventListener("load", startBanner, { once: true });
+
+  toggle.addEventListener("click", () => {
+    const paused = document.body.classList.toggle("holiday-motion-paused");
+    toggle.setAttribute("aria-pressed", String(paused));
+  });
 }
 
 function bindEvents() {

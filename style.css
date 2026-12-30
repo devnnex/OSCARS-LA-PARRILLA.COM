@@ -4701,6 +4701,7 @@ body:not(.admin-page) .side-link small {
 
 /* Carta pública y confirmación del pedido */
 #hero-section {
+  position: relative;
   aspect-ratio: 1600 / 586;
   height: auto;
   margin: 12px 0 22px;
@@ -4709,6 +4710,145 @@ body:not(.admin-page) .side-link small {
 
 #hero-section img {
   object-fit: cover;
+}
+
+#holiday-hero-image {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.holiday-banner-ready #holiday-hero-image {
+  animation: holiday-banner-cycle 14s ease-in-out infinite;
+}
+
+@keyframes holiday-banner-cycle {
+  0%, 41%, 100% { opacity: 0; }
+  49%, 91% { opacity: 1; }
+}
+
+.holiday-motion-toggle {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #ffe3ab66;
+  border-radius: 50%;
+  background: #160d08cf;
+  color: #fff0d2;
+}
+
+.holiday-motion-toggle span {
+  width: 10px;
+  height: 11px;
+  border-inline: 2px solid currentColor;
+}
+
+.holiday-motion-toggle[aria-pressed="true"] span {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid currentColor;
+}
+
+body:not(.admin-page) .topbar:has(.holiday-lights) {
+  height: 93px;
+  min-height: 93px;
+  padding-top: 23px;
+}
+
+body:not(.admin-page) .topbar:has(.holiday-lights) + .main .menu-tools {
+  top: 93px;
+}
+
+.holiday-lights {
+  position: absolute;
+  inset: 0 2px auto;
+  height: 20px;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.holiday-lights i {
+  --lamp-color: #ffd18a;
+  --lamp-delay: -1.3s;
+  --lamp-speed: 3.8s;
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-bottom: 1px solid #465345;
+  border-radius: 0 0 50% 50%;
+}
+
+.holiday-lights i::before,
+.holiday-lights i::after {
+  position: absolute;
+  left: 50%;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.holiday-lights i::before {
+  top: 7px;
+  width: 5px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #697062;
+}
+
+.holiday-lights i::after {
+  top: 10px;
+  width: 6px;
+  height: 8px;
+  border-radius: 38% 38% 48% 48%;
+  background: radial-gradient(circle at 38% 34%, #fff7d7, var(--lamp-color) 56%);
+  box-shadow: 0 0 8px 1px var(--lamp-color);
+  opacity: .82;
+  animation: holiday-lamp-glow var(--lamp-speed) var(--lamp-delay) ease-in-out infinite;
+}
+
+.holiday-lights i:nth-child(3n + 2) { --lamp-color: #ff7464; --lamp-speed: 4.7s; }
+.holiday-lights i:nth-child(3n + 3) { --lamp-color: #85d79c; --lamp-speed: 5.3s; }
+.holiday-lights i:nth-child(4n + 2) { --lamp-delay: -3.1s; height: 6px; }
+.holiday-lights i:nth-child(4n + 3) { --lamp-delay: -.5s; }
+.holiday-lights i:nth-child(4n + 4) { --lamp-delay: -2.4s; height: 7px; }
+.holiday-lights i:nth-child(4n + 2)::before { top: 5px; }
+.holiday-lights i:nth-child(4n + 2)::after { top: 8px; }
+.holiday-lights i:nth-child(4n + 4)::before { top: 6px; }
+.holiday-lights i:nth-child(4n + 4)::after { top: 9px; }
+
+@keyframes holiday-lamp-glow {
+  0%, 100% { opacity: .67; }
+  33% { opacity: 1; }
+  68% { opacity: .34; }
+}
+
+.holiday-motion-paused #holiday-hero-image,
+.holiday-motion-paused .holiday-lights i::after {
+  animation-play-state: paused;
+}
+
+@media (max-width: 620px) {
+  body:not(.admin-page) .topbar:has(.holiday-lights) {
+    height: 86px;
+    min-height: 86px;
+    padding-top: 18px;
+  }
+  body:not(.admin-page) .topbar:has(.holiday-lights) + .main .menu-tools { top: 86px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-banner-ready #holiday-hero-image { animation: none; opacity: 1; }
+  .holiday-lights i::after { animation: none; }
+  .holiday-motion-toggle { display: none; }
 }
 
 #catalog .product-card {
